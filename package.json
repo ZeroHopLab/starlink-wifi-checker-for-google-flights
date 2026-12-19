@@ -1,0 +1,28 @@
+{
+  "name": "google-flights-starlink",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Chrome extension showing accurate Starlink in-flight Wi-Fi availability and probability estimates on Google Flights.",
+  "scripts": {
+    "build": "tsx scripts/build-extension.ts",
+    "build:data": "tsx data-pipeline/src/build-dataset.ts",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:e2e": "python3 tests/e2e-chromium.py",
+    "verify:all": "npm run typecheck && npm test && npm run build"
+  },
+  "dependencies": {
+    "zod": "^3.24.2"
+  },
+  "devDependencies": {
+    "@types/chrome": "^0.0.287",
+    "@types/node": "^22.10.2",
+    "jsdom": "^25.0.1",
+    "tsx": "^4.19.2",
+    "typescript": "^5.7.2",
+    "vite": "^6.0.5",
+    "vitest": "^2.1.8"
+  }
+}

@@ -1,0 +1,64 @@
+{
+  "manifest_version": 3,
+  "name": "Starlink Wi-Fi Checker for Google Flights",
+  "short_name": "Starlink Flights",
+  "version": "2.0.4",
+  "description": "See Starlink in-flight Wi-Fi availability and aircraft-level probability estimates directly on Google Flights search results.",
+  "icons": {
+    "16": "icons/icon-16.png",
+    "32": "icons/icon-32.png",
+    "48": "icons/icon-48.png",
+    "128": "icons/icon-128.png"
+  },
+  "permissions": [
+    "storage",
+    "alarms"
+  ],
+  "host_permissions": [
+    "https://cdn.jsdelivr.net/*"
+  ],
+  "background": {
+    "service_worker": "background.js",
+    "type": "module"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://www.google.com/travel/flights*",
+        "https://www.google.co.uk/travel/flights*",
+        "https://www.google.ca/travel/flights*",
+        "https://www.google.de/travel/flights*",
+        "https://www.google.fr/travel/flights*",
+        "https://www.google.co.jp/travel/flights*",
+        "https://www.google.com.au/travel/flights*",
+        "https://www.google.es/travel/flights*",
+        "https://www.google.it/travel/flights*",
+        "https://www.google.nl/travel/flights*"
+      ],
+      "js": [
+        "main-world-interceptor.js"
+      ],
+      "world": "MAIN",
+      "run_at": "document_start"
+    },
+    {
+      "matches": [
+        "https://www.google.com/travel/flights*",
+        "https://www.google.co.uk/travel/flights*",
+        "https://www.google.ca/travel/flights*",
+        "https://www.google.de/travel/flights*",
+        "https://www.google.fr/travel/flights*",
+        "https://www.google.co.jp/travel/flights*",
+        "https://www.google.com.au/travel/flights*",
+        "https://www.google.es/travel/flights*",
+        "https://www.google.it/travel/flights*",
+        "https://www.google.nl/travel/flights*"
+      ],
+      "js": [
+        "content.js"
+      ],
+      "world": "ISOLATED",
+      "run_at": "document_idle"
+    }
+  ]
+}
