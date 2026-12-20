@@ -40,10 +40,15 @@ This is an independent, unofficial open-source extension and is not affiliated w
 ```
 
 ### Category
-- **Travel** (or **Search Tools**)
+- **Travel**
 
 ### Language
 - **English (United States)**
+
+### Homepage URL & Support URL
+- **Homepage URL**: `https://github.com/flyfly12/starlink-wifi-checker-for-google-flights`
+- **Support URL**: `https://github.com/flyfly12/starlink-wifi-checker-for-google-flights/issues`
+- **Published Chrome Web Store Listing**: `https://chromewebstore.google.com/detail/starlink-wi-fi-checker-fo/liipldceadpaenpaghffkeheenjanlbk`
 
 ---
 

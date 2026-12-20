@@ -1,6 +1,10 @@
 # Starlink Wi-Fi Checker for Google Flights
 
+[![Chrome Web Store](https://img.shields.io/badge/Chrome%20Web%20Store-Install%20Extension-1a73e8?logo=googlechrome&logoColor=white)](https://chromewebstore.google.com/detail/starlink-wi-fi-checker-fo/liipldceadpaenpaghffkeheenjanlbk)
+
 A zero-config Manifest V3 Chrome Extension that displays accurate Starlink in-flight Wi-Fi availability and transparent probability estimates directly on Google Flights search results.
+
+**[Install from the Chrome Web Store →](https://chromewebstore.google.com/detail/starlink-wi-fi-checker-fo/liipldceadpaenpaghffkeheenjanlbk)**
 
 ## Features
 - **Instant badges on collapsed Google Flights cards** via a hybrid extractor: a MAIN-world `batchexecute` / SSR payload interceptor captures exact operating carriers, flight numbers, and aircraft types on first render, with a resilient DOM fallback.
