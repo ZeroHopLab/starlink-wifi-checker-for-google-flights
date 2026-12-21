@@ -22,4 +22,4 @@ For departures within 72 hours on supported airlines (such as United Airlines), 
 This extension is an independent, unofficial open-source project and is not affiliated with, endorsed by, or sponsored by Google LLC or SpaceX / Starlink.
 
 ## Contact
-If you have questions about this privacy policy, please open an issue at [github.com/flyfly12/starlink-wifi-checker-for-google-flights/issues](https://github.com/flyfly12/starlink-wifi-checker-for-google-flights/issues).
+If you have questions about this privacy policy, please open an issue at [github.com/ZeroHopLab/starlink-wifi-checker-for-google-flights/issues](https://github.com/ZeroHopLab/starlink-wifi-checker-for-google-flights/issues).

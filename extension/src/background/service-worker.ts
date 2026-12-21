@@ -13,7 +13,7 @@ export const FAILURE_BACKOFF_MS = 60 * 60 * 1000; // 1 hour backoff on offline/4
  * Override via chrome.storage.local key `starlink_dataset_remote_url` if self-hosting.
  */
 const DEFAULT_REMOTE_DATASET_URL =
-  'https://cdn.jsdelivr.net/gh/flyfly12/starlink-wifi-checker-for-google-flights@main/shared/data/starlink-fleet.json';
+  'https://cdn.jsdelivr.net/gh/ZeroHopLab/starlink-wifi-checker-for-google-flights@main/shared/data/starlink-fleet.json';
 
 const BUNDLED_DATASET: StarlinkDataset = StarlinkDatasetSchema.parse(bundledDatasetRaw);
 

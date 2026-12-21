@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "Starlink Wi-Fi Checker for Google Flights",
   "short_name": "Starlink Flights",
-  "version": "2.0.4",
+  "version": "2.0.5",
   "description": "See Starlink in-flight Wi-Fi availability and aircraft-level probability estimates directly on Google Flights search results.",
   "icons": {
     "16": "icons/icon-16.png",
