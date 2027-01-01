@@ -38,14 +38,14 @@ B777
 B787
 4%
 4 of 100 installed
-Last updated: 12/13/26 at 3:02am CST
+Last updated: 01/05/27 at 3:02am CST
 `;
 
 describe('Data pipeline scraper and guardrail validator', () => {
   it('parses United FleetRadar text accurately and merges while preserving curated ERJ-145', () => {
-    const parsed = parseUnitedFleetRadarText(SAMPLE_FLEETRADAR_TEXT, '2026-12-13T10:00:00Z');
+    const parsed = parseUnitedFleetRadarText(SAMPLE_FLEETRADAR_TEXT, '2027-01-05T10:00:00Z');
     expect(parsed).not.toBeNull();
-    expect(parsed!.dataAsOf).toBe('2026-12-13');
+    expect(parsed!.dataAsOf).toBe('2027-01-05');
     expect(parsed!.fleet).toHaveLength(11);
     expect(parsed!.fleetTotals.equipped).toBe(796);
 
@@ -59,7 +59,7 @@ describe('Data pipeline scraper and guardrail validator', () => {
     ]);
 
     expect(warnings).toHaveLength(0);
-    expect(dataset.dataAsOf).toBe('2026-12-13');
+    expect(dataset.dataAsOf).toBe('2027-01-05');
     expect(dataset.airlines['UA']!.fleetTotals!.equipped).toBe(796);
     // Preserves curated E145 exclusion not listed on FleetRadar
     expect(dataset.airlines['UA']!.fleet.some((f) => f.baseFamily === 'E145')).toBe(true);

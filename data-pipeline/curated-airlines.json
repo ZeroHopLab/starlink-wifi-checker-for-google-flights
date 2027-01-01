@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-12T18:00:00Z",
-  "dataAsOf": "2026-12-12",
+  "generatedAt": "2027-01-01T14:45:00Z",
+  "dataAsOf": "2027-01-01",
   "airlines": {
     "UA": {
       "iata": "UA",
@@ -927,47 +927,82 @@
       "status": "active",
       "wifiPricing": "free_no_login",
       "fleetTotals": {
-        "equipped": 8,
-        "total": 280
+        "equipped": 45,
+        "total": 290
       },
       "fleet": [
+        {
+          "baseFamily": "A350",
+          "variant": "A350-1000",
+          "label": "Airbus A350-1000",
+          "equipped": 18,
+          "total": 18,
+          "status": "complete",
+          "notes": "Completed across all 18 A350-1000 aircraft on October 21, 2026.",
+          "source": "British Airways / AeroXplorer",
+          "updatedAt": "2026-12-30"
+        },
         {
           "baseFamily": "B787",
           "variant": "B787-8",
           "label": "Boeing 787-8",
-          "equipped": 6,
+          "equipped": 12,
           "total": 12,
-          "status": "installing",
-          "notes": "Rollout started with B787-8 fleet in March 2026.",
+          "status": "complete",
+          "notes": "Completed across all 12 B787-8 aircraft.",
           "source": "British Airways",
-          "updatedAt": "2026-07-23"
+          "updatedAt": "2026-12-30"
+        },
+        {
+          "baseFamily": "B777",
+          "variant": "B777-300ER",
+          "label": "Boeing 777-300ER",
+          "equipped": 15,
+          "total": 16,
+          "status": "installing",
+          "notes": "15 of 16 Boeing 777-300ER aircraft equipped as of December 2026.",
+          "source": "British Airways",
+          "updatedAt": "2026-12-30"
+        },
+        {
+          "baseFamily": "B777",
+          "variant": "B777-200",
+          "label": "Boeing 777-200ER",
+          "equipped": 0,
+          "total": 43,
+          "status": "coming_soon",
+          "source": "British Airways",
+          "updatedAt": "2026-12-30"
         },
         {
           "baseFamily": "B787",
-          "label": "Boeing 787 (787-9 / 787-10)",
-          "equipped": 2,
-          "total": 29,
-          "status": "installing",
-          "source": "British Airways",
-          "updatedAt": "2026-07-23"
-        },
-        {
-          "baseFamily": "A350",
-          "label": "Airbus A350-1000",
+          "variant": "B787-9",
+          "label": "Boeing 787-9",
           "equipped": 0,
           "total": 18,
           "status": "coming_soon",
           "source": "British Airways",
-          "updatedAt": "2026-07-23"
+          "updatedAt": "2026-12-30"
         },
         {
-          "baseFamily": "B777",
-          "label": "Boeing 777",
+          "baseFamily": "B787",
+          "variant": "B787-10",
+          "label": "Boeing 787-10",
           "equipped": 0,
-          "total": 59,
+          "total": 12,
           "status": "coming_soon",
           "source": "British Airways",
-          "updatedAt": "2026-07-23"
+          "updatedAt": "2026-12-30"
+        },
+        {
+          "baseFamily": "A380",
+          "variant": "A380-800",
+          "label": "Airbus A380",
+          "equipped": 0,
+          "total": 12,
+          "status": "coming_soon",
+          "source": "British Airways",
+          "updatedAt": "2026-12-30"
         },
         {
           "baseFamily": "A320",
@@ -975,15 +1010,17 @@
           "equipped": 0,
           "total": 130,
           "status": "coming_soon",
+          "notes": "Short-haul rollout scheduled to begin in 2027.",
           "source": "British Airways",
-          "updatedAt": "2026-07-23"
+          "updatedAt": "2026-12-30"
         }
       ],
-      "notes": "Early-stage rollout focused initially on Boeing 787-8s; full mainline fleet (>300 aircraft, excluding BA Cityflyer) targeted over 2 years.",
+      "notes": "All 18 A350-1000s (completed Oct 21, 2026), all 12 B787-8s, and 15 of 16 B777-300ERs are equipped; remaining mainline long-haul and short-haul fleets (>300 aircraft, excluding BA CityFlyer) targeted by March 2028.",
       "sources": [
-        "https://airlinestarlinktracker.com/airlines"
+        "https://aeroxplorer.com/articles/british-airways-finishes-starlink-wifi-rollout-across-its-a350-fleet",
+        "https://www.doesmyflighthavestarlink.com/airlines/british-airways"
       ],
-      "updatedAt": "2026-07-23"
+      "updatedAt": "2026-12-30"
     },
     "LH": {
       "iata": "LH",
@@ -1514,14 +1551,52 @@
       "iata": "LJ",
       "name": "Jin Air",
       "aliases": [],
-      "status": "coming_soon",
-      "launchWindow": "2027",
+      "status": "active",
       "wifiPricing": "free_no_login",
-      "notes": "Hanjin Group Starlink rollout starting with B737-8.",
-      "sources": [
-        "https://airlinestarlinktracker.com/airlines"
+      "fleetTotals": {
+        "equipped": 7,
+        "total": 32
+      },
+      "fleet": [
+        {
+          "baseFamily": "B737",
+          "subfamily": "B737-MAX",
+          "variant": "B737-MAX8",
+          "label": "Boeing 737 MAX 8",
+          "equipped": 7,
+          "total": 7,
+          "status": "complete",
+          "notes": "Launched free Starlink Wi-Fi across 7 Boeing 737-8 aircraft on December 2, 2026.",
+          "source": "Jin Air",
+          "updatedAt": "2026-12-27"
+        },
+        {
+          "baseFamily": "B737",
+          "subfamily": "B737-NG",
+          "variant": "B737-800",
+          "label": "Boeing 737-800",
+          "equipped": 0,
+          "total": 21,
+          "status": "coming_soon",
+          "source": "Jin Air",
+          "updatedAt": "2026-12-27"
+        },
+        {
+          "baseFamily": "B777",
+          "variant": "B777-200",
+          "label": "Boeing 777-200ER",
+          "equipped": 0,
+          "total": 4,
+          "status": "coming_soon",
+          "source": "Jin Air",
+          "updatedAt": "2026-12-27"
+        }
       ],
-      "updatedAt": "2026-11-16"
+      "notes": "First Korean low-cost carrier with free Starlink (launched Dec 2, 2026 on 7 B737-8s); full fleet targeted by end of 2027.",
+      "sources": [
+        "https://www.doesmyflighthavestarlink.com/airlines/jin-air"
+      ],
+      "updatedAt": "2026-12-27"
     },
     "DL": {
       "iata": "DL",
@@ -1577,13 +1652,15 @@
       "iata": "NH",
       "name": "ANA (All Nippon Airways)",
       "aliases": ["ANA", "All Nippon Airways", "Air Japan"],
-      "status": "none",
-      "wifiPricing": "none",
-      "alternativeWifi": "Viasat Amara",
+      "status": "coming_soon",
+      "launchWindow": "2028",
+      "wifiPricing": "free_no_login",
+      "alternativeWifi": "Viasat (selected widebodies) / SES (E190-E2)",
+      "notes": "Announced Dec 25, 2026: free Starlink rolling out to core domestic and international Boeing 787 fleet starting in 2028 (excluding 19 long-haul international 787-9s slated for Viasat).",
       "sources": [
-        "https://airlinestarlinktracker.com/airlines"
+        "https://www.businesstravelnews.com/Transportation/Air/ana-selects-starlink-for-high-speed-wi-fi-on-boeing-787-fleet"
       ],
-      "updatedAt": "2026-12-04"
+      "updatedAt": "2026-12-30"
     },
     "JL": {
       "iata": "JL",

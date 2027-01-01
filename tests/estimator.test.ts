@@ -44,6 +44,38 @@ describe('Starlink hierarchical probability estimator', () => {
     );
     expect(ha717.probability).toBe(0);
     expect(ha717.tier).toBe('none');
+
+    // British Airways A350-1000 -> 18/18 (100% confirmed, completed Oct 21, 2026)
+    const baA350 = estimateLeg(
+      { operatingCarrier: 'BA', aircraftRaw: 'Airbus A350-1000', departureDate: '2027-02-10' },
+      dataset,
+      { now: FIXED_NOW },
+    );
+    expect(baA350.basis).toBe('exact_variant');
+    expect(baA350.probability).toBe(1);
+    expect(baA350.tier).toBe('confirmed');
+
+    // British Airways generic A350 also resolves to 100% confirmed
+    const baA350Generic = estimateLeg(
+      { operatingCarrier: 'BA', aircraftRaw: 'Airbus A350', departureDate: '2027-02-10' },
+      dataset,
+      { now: FIXED_NOW },
+    );
+    expect(baA350Generic.probability).toBe(1);
+    expect(baA350Generic.tier).toBe('confirmed');
+
+    // British Airways B787-8 -> 12/12 (100%), B777-300ER -> 15/16 (~94%), B787-9 -> coming soon
+    const ba788 = estimateLeg({ operatingCarrier: 'BA', aircraftRaw: 'Boeing 787-8' }, dataset);
+    expect(ba788.probability).toBe(1);
+    expect(ba788.tier).toBe('confirmed');
+
+    const ba77w = estimateLeg({ operatingCarrier: 'BA', aircraftRaw: 'Boeing 777-300ER' }, dataset);
+    expect(ba77w.probability).toBeCloseTo(15 / 16, 4);
+    expect(ba77w.tier).toBe('high');
+
+    const ba789 = estimateLeg({ operatingCarrier: 'BA', aircraftRaw: 'Boeing 787-9' }, dataset);
+    expect(ba789.probability).toBe(0);
+    expect(ba789.tier).toBe('coming_soon');
   });
 
   it('uses subfamily match for United 737 MAX vs 737 NG and rolls up generic 737', () => {
