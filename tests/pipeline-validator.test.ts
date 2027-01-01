@@ -2,6 +2,12 @@ import { describe, expect, it } from 'vitest';
 import curatedRaw from '../data-pipeline/curated-airlines.json';
 import { mergeAndValidateDataset } from '../data-pipeline/src/merge-and-validate.js';
 import { parseUnitedFleetRadarText } from '../data-pipeline/src/sources/united-fleetradar.js';
+import { parseAlaskaTrackerHtml } from '../data-pipeline/src/sources/alaska-tracker.js';
+import {
+  parseDoesMyFlightAirlineHtml,
+  parseDoesMyFlightIndexSlugs,
+  toMonotonicPatch,
+} from '../data-pipeline/src/sources/doesmyflight-tracker.js';
 
 const SAMPLE_FLEETRADAR_TEXT = `
 Starlink availability by aircraft type
@@ -39,6 +45,46 @@ B787
 4%
 4 of 100 installed
 Last updated: 01/05/27 at 3:02am CST
+`;
+
+const SAMPLE_ALASKA_HTML = `
+<html><body>
+<p>Starlink progress table updated on Jan. 15, 2027.</p>
+<table>
+  <tr><th>Aircraft type</th><th>Connected</th><th>Pending update</th></tr>
+  <tr><td>Airbus A321-200neo</td><td>18</td><td>Update complete</td></tr>
+  <tr><td>Airbus A330</td><td>24</td><td>Update complete</td></tr>
+  <tr><td>Embraer 175</td><td>93</td><td>Update complete</td></tr>
+  <tr><td>Boeing 737-800</td><td>5</td><td>54</td></tr>
+  <tr><td>Boeing 737-8 MAX</td><td>15</td><td>5</td></tr>
+  <tr><td>Boeing 737-900 ER</td><td>0</td><td>79</td></tr>
+  <tr><td>Boeing 737-9 MAX</td><td>35</td><td>45</td></tr>
+  <tr><td>Boeing 787 Dreamliner</td><td>0</td><td>6</td></tr>
+</table>
+</body></html>
+`;
+
+const SAMPLE_DMF_INDEX_HTML = `
+<a href="/airlines/united-airlines">United</a>
+<a href="/airlines/british-airways">BA</a>
+<a href="/airlines/united-airlines">United dup</a>
+`;
+
+const SAMPLE_DMF_IB_HTML = `
+<html><body>
+<h1>Iberia</h1>
+<div>IB / IBE · Active · Updated 27 Dec 2026</div>
+<div>17 / 104</div>
+<table>
+  <thead><tr><th>Aircraft type</th><th>Equipped tails</th></tr></thead>
+  <tbody>
+    <tr><td>A321XLR</td><td>8</td></tr>
+    <tr><td>A330-300</td><td>5 Confirmed (3 named and 2 more)</td></tr>
+    <tr><td>A350-900</td><td>3</td></tr>
+    <tr><td>A320</td><td>1</td></tr>
+  </tbody>
+</table>
+</body></html>
 `;
 
 describe('Data pipeline scraper and guardrail validator', () => {
@@ -88,5 +134,130 @@ describe('Data pipeline scraper and guardrail validator', () => {
     expect(warnings[0]).toContain('Guardrail rejected');
     // Keeps safe baseline count (774) instead of dropping to 50
     expect(dataset.airlines['UA']!.fleetTotals!.equipped).toBe(774);
+  });
+
+  it('parses Alaska/Hawaiian official tracker HTML and merges without duplicating HA A330 while preserving HA B717 & AS B737-700', () => {
+    const patches = parseAlaskaTrackerHtml(SAMPLE_ALASKA_HTML, '2027-01-16T00:00:00Z');
+    expect(patches).toHaveLength(2);
+
+    const asPatch = patches.find((p) => p.iata === 'AS')!;
+    const haPatch = patches.find((p) => p.iata === 'HA')!;
+    expect(asPatch.dataAsOf).toBe('2027-01-15');
+    expect(asPatch.fleetTotals).toEqual({ equipped: 148, total: 337 });
+    expect(haPatch.fleetTotals).toEqual({ equipped: 42, total: 42 });
+
+    const { dataset, warnings } = mergeAndValidateDataset(curatedRaw, patches);
+    expect(warnings).toHaveLength(0);
+    // AS preserves curated B737-700 (0/11)
+    expect(dataset.airlines['AS']!.fleetTotals).toEqual({ equipped: 148, total: 348 });
+    expect(dataset.airlines['AS']!.fleet.some((f) => f.variant === 'B737-700')).toBe(true);
+    // HA supersedes curated A330-200 with official A330 (no double-counting!) and preserves curated B717 (0/19) + B787 (0/4)
+    expect(dataset.airlines['HA']!.fleetTotals).toEqual({ equipped: 42, total: 65 });
+    expect(dataset.airlines['HA']!.fleet.filter((f) => f.baseFamily === 'A330')).toHaveLength(1);
+    expect(dataset.airlines['HA']!.fleet.some((f) => f.baseFamily === 'B717')).toBe(true);
+  });
+
+  it('parses DoesMyFlightHaveStarlink index/detail HTML and applies monotonic forward-only merge safely', () => {
+    expect(parseDoesMyFlightIndexSlugs(SAMPLE_DMF_INDEX_HTML)).toEqual([
+      '/airlines/british-airways',
+      '/airlines/united-airlines',
+    ]);
+
+    const parsedIb = parseDoesMyFlightAirlineHtml(SAMPLE_DMF_IB_HTML, '/airlines/iberia');
+    expect(parsedIb).not.toBeNull();
+    expect(parsedIb!.iata).toBe('IB');
+    expect(parsedIb!.dataAsOf).toBe('2026-12-27');
+    expect(parsedIb!.equippedTotal).toBe(17);
+    expect(parsedIb!.fleetTotal).toBe(104);
+    expect(parsedIb!.byAircraft.find((a) => a.rawLabel === 'A330-300')?.equipped).toBe(5);
+
+    // Monotonic merge tests:
+    // 1. IB advances A330 4 -> 5, A320 0 -> 1, fleetTotals 16/94 -> 17/104
+    // 2. AF lower scraped total (145) does NOT regress curated 165 or B777 46
+    // 3. SN A320ceo (4) MUST NOT leak into SN A320neo (5 total)
+    // 4. FZ (coming_soon, fleet: []) promotes to active with fleetTotals 22/100 and does NOT fabricate fake 100% fleet rows
+    const { dataset, warnings } = mergeAndValidateDataset(curatedRaw, [
+      toMonotonicPatch(parsedIb!),
+      {
+        iata: 'AF',
+        dataAsOf: '2026-12-27',
+        mode: 'monotonic',
+        fleet: [
+          {
+            baseFamily: 'B777',
+            variant: 'B777-300ER',
+            label: 'Boeing 777-300ER',
+            equipped: 37,
+            total: 37,
+            status: 'installing',
+          },
+        ],
+        fleetTotals: { equipped: 145, total: 260 },
+      },
+      {
+        iata: 'SN',
+        dataAsOf: '2026-12-28',
+        mode: 'monotonic',
+        fleet: [
+          {
+            baseFamily: 'A320',
+            subfamily: 'A320-CEO',
+            variant: 'A320CEO',
+            label: 'Airbus A320',
+            equipped: 4,
+            total: 4,
+            status: 'installing',
+          },
+          {
+            baseFamily: 'A320',
+            subfamily: 'A320-NEO',
+            variant: 'A320NEO',
+            label: 'Airbus A320neo',
+            equipped: 2,
+            total: 2,
+            status: 'installing',
+          },
+        ],
+        fleetTotals: { equipped: 7, total: 46 },
+      },
+      {
+        iata: 'FZ',
+        dataAsOf: '2026-12-29',
+        mode: 'monotonic',
+        fleet: [
+          {
+            baseFamily: 'B737',
+            subfamily: 'B737-MAX',
+            variant: 'B737-MAX9',
+            label: 'Boeing 737 MAX 9',
+            equipped: 10,
+            total: 10,
+            status: 'installing',
+          },
+        ],
+        fleetTotals: { equipped: 22, total: 100 },
+      },
+    ]);
+
+    expect(warnings).toHaveLength(0);
+    expect(dataset.airlines['IB']!.fleetTotals).toEqual({ equipped: 17, total: 104 });
+    expect(dataset.airlines['IB']!.fleet.find((f) => f.baseFamily === 'A330')!.equipped).toBe(5);
+    expect(dataset.airlines['IB']!.fleet.find((f) => f.baseFamily === 'A320')!.equipped).toBe(1);
+
+    // AF does NOT regress below curated 165 or B777 46
+    expect(dataset.airlines['AF']!.fleetTotals!.equipped).toBe(165);
+    expect(dataset.airlines['AF']!.fleet.find((f) => f.baseFamily === 'B777')!.equipped).toBe(46);
+
+    // SN A320neo advances only to 2/5 (NOT 6/6 from A320ceo leakage!)
+    const snNeo = dataset.airlines['SN']!.fleet.find((f) => f.variant === 'A320NEO')!;
+    expect(snNeo.equipped).toBe(2);
+    expect(snNeo.total).toBe(5);
+    expect(dataset.airlines['SN']!.fleetTotals).toEqual({ equipped: 7, total: 46 });
+
+    // FZ promotes coming_soon -> active with honest 22/100 fleet average and no fabricated 10/10 row
+    expect(dataset.airlines['FZ']!.status).toBe('active');
+    expect(dataset.airlines['FZ']!.launchWindow).toBeUndefined();
+    expect(dataset.airlines['FZ']!.fleetTotals).toEqual({ equipped: 22, total: 100 });
+    expect(dataset.airlines['FZ']!.fleet).toHaveLength(0);
   });
 });

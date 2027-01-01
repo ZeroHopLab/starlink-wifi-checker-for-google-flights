@@ -35,10 +35,10 @@ jobs:
 
       - name: Commit updated bundled snapshot if changed
         run: |
-          if ! git diff --quiet shared/data/starlink-fleet.json; then
+          if ! git diff --quiet shared/data/starlink-fleet.json data-pipeline/out/starlink-fleet.json; then
             git config user.name "github-actions[bot]"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git add shared/data/starlink-fleet.json
+            git add shared/data/starlink-fleet.json data-pipeline/out/starlink-fleet.json
             git commit -m "chore(data): daily Starlink fleet dataset refresh"
             git push
           else

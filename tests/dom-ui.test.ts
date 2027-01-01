@@ -16,6 +16,14 @@ import { StarlinkFilterBar } from '../extension/src/ui/filter-bar.js';
 import { StarlinkTooltipController } from '../extension/src/ui/tooltip.js';
 
 const dataset = StarlinkDatasetSchema.parse(datasetRaw);
+const uaA321Neo = dataset.airlines['UA']!.fleet.find((f) => f.variant === 'A321NEO')!;
+const uaA321NeoRatio = `${uaA321Neo.equipped} / ${uaA321Neo.total}`;
+const uaA321NeoBadge =
+  uaA321Neo.equipped / uaA321Neo.total >= 0.995
+    ? 'Starlink 100%'
+    : `Starlink ~${Math.round((uaA321Neo.equipped / uaA321Neo.total) * 100)}%`;
+const uaFleetTotals = dataset.airlines['UA']!.fleetTotals!;
+const uaFleetAvgBadge = `Starlink ~${Math.round((uaFleetTotals.equipped / uaFleetTotals.total) * 100)}%*`;
 
 describe('DOM extraction and Shadow DOM UI components', () => {
   it('parses real live Google Flights collapsed and expanded <li class="pIav2d"> markup (no spaces between spans + 6 nested amenity <li>s)', () => {
@@ -84,7 +92,7 @@ describe('DOM extraction and Shadow DOM UI components', () => {
     expect(uaMatch.itinerary.legs[0]!.destination).toBe('ORD');
 
     const uaEst = estimateItinerary(uaMatch.itinerary, dataset);
-    expect(uaEst.badgeText).toBe('Starlink ~94%');
+    expect(uaEst.badgeText).toBe(uaA321NeoBadge);
   });
 
   it('matches intercepted payloads on collapsed cards and renders Shadow DOM badge, tooltip & filter bar', () => {
@@ -143,16 +151,16 @@ describe('DOM extraction and Shadow DOM UI components', () => {
     const uaEst = estimateItinerary(uaMatch.itinerary, dataset, {
       now: new Date('2026-12-12T18:00:00Z'),
     });
-    expect(uaEst.badgeText).toBe('Starlink ~94%');
+    expect(uaEst.badgeText).toBe(uaA321NeoBadge);
 
     const tooltip = new StarlinkTooltipController(document);
     const badge = createItineraryBadge(uaEst, tooltip, 'light');
-    expect(badge.shadowRoot?.textContent).toContain('Starlink ~94%');
+    expect(badge.shadowRoot?.textContent).toContain(uaA321NeoBadge);
 
     tooltip.showForItinerary(badge, uaEst);
     const tooltipText =
       document.querySelector('[data-gf-starlink-tooltip]')?.shadowRoot?.textContent ?? '';
-    expect(tooltipText).toContain('76 / 81');
+    expect(tooltipText).toContain(uaA321NeoRatio);
     expect(tooltipText).toContain('MileagePlus');
     expect(tooltipText).toContain('United FleetRadar');
 
@@ -344,7 +352,7 @@ describe('DOM extraction and Shadow DOM UI components', () => {
     expect(uaCardMatch.itinerary.source).toBe('dom');
     expect(uaCardMatch.itinerary.legs[0]!.aircraftRaw).toBeUndefined();
     const uaEst = estimateItinerary(uaCardMatch.itinerary, dataset, { now: refDec });
-    expect(uaEst.badgeText).toBe('Starlink ~51%*');
+    expect(uaEst.badgeText).toBe(uaFleetAvgBadge);
     // Near-term <=72h FleetRadar link works using the parsed yearless date!
     expect(uaEst.legs[0]!.isNearTerm).toBe(true);
     expect(uaEst.legs[0]!.liveCheckUrl).toContain('fleetradar.united.com');
@@ -431,10 +439,10 @@ describe('DOM extraction and Shadow DOM UI components', () => {
 
       expect(innerHtmlSpy).not.toHaveBeenCalled();
       expect(badge.shadowRoot?.querySelector('svg.gfs-icon')).not.toBeNull();
-      expect(badge.shadowRoot?.textContent).toContain('Starlink ~94%');
+      expect(badge.shadowRoot?.textContent).toContain(uaA321NeoBadge);
       expect(
         document.querySelector('[data-gf-starlink-tooltip]')?.shadowRoot?.textContent,
-      ).toContain('76 / 81');
+      ).toContain(uaA321NeoRatio);
       tooltip.destroy();
     } finally {
       Object.defineProperty(Element.prototype, 'innerHTML', innerHtmlDescriptor);

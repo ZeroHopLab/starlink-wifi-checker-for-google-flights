@@ -58,6 +58,25 @@ _TOMORROW = datetime.date.today() + datetime.timedelta(days=1)
 _RETURN_DAY = _TOMORROW + datetime.timedelta(days=7)
 _NYC_DAY = _TOMORROW + datetime.timedelta(days=3)
 
+def _js_round(val: float) -> int:
+    return int(val + 0.5)
+
+with open(os.path.join(REPO_ROOT, "shared", "data", "starlink-fleet.json"), "r", encoding="utf-8") as _f:
+    _LIVE_DATASET = json.load(_f)
+
+_UA_DATA = _LIVE_DATASET["airlines"]["UA"]
+_UA_A321NEO = next(f for f in _UA_DATA["fleet"] if f.get("variant") == "A321NEO")
+_UA_B787 = next(f for f in _UA_DATA["fleet"] if f.get("baseFamily") == "B787")
+_UA_A321NEO_PROB = _UA_A321NEO["equipped"] / _UA_A321NEO["total"]
+_UA_B787_PROB = _UA_B787["equipped"] / _UA_B787["total"]
+_UA_FLEET_PROB = _UA_DATA["fleetTotals"]["equipped"] / _UA_DATA["fleetTotals"]["total"]
+
+UA_A321NEO_RATIO = f"{_UA_A321NEO['equipped']} / {_UA_A321NEO['total']}"
+UA_A321NEO_BADGE = "Starlink 100%" if _UA_A321NEO_PROB >= 0.995 else f"Starlink ~{_js_round(_UA_A321NEO_PROB * 100)}%"
+UA_B787_BADGE = "Starlink 100%" if _UA_B787_PROB >= 0.995 else f"Starlink ~{_js_round(_UA_B787_PROB * 100)}%"
+UA_FLEET_AVG_BADGE = f"Starlink ~{_js_round(_UA_FLEET_PROB * 100)}%*"
+UA_MIXED_PCT = f"{_js_round(((155 * 1.0 + 150 * _UA_B787_PROB) / 305) * 100)}%"
+
 # Round-trip SFO -> ORD / ORD -> SFO tfs
 _TFS_RAW = (
     f"\x08\x1c\x10\x01"
@@ -1215,15 +1234,15 @@ def run_suite():
                 assert s1[cid]["foreignNodesInsideCard"] == 0, f"UC2 foreign DOM node inside {cid}"
                 assert_zero_text_overlap(page, cid)
             assert not s1["card-cheap-f9"]["badgeVisible"] and not s1["card-cheap-as"]["badgeVisible"]
-            # Midnight [null, 30] SSR match (UA 2847 A321neo -> exact ~94%, NOT fleet avg ~51%*!)
-            assert s1["card-top-ua-midnight"]["badgeText"] == "Starlink ~94%", f"UC1 midnight SSR mismatch: {s1['card-top-ua-midnight']}"
+            # Midnight [null, 30] SSR match (UA 2847 A321neo -> exact model match, NOT fleet avg!)
+            assert s1["card-top-ua-midnight"]["badgeText"] == UA_A321NEO_BADGE, f"UC1 midnight SSR mismatch: {s1['card-top-ua-midnight']}"
             assert s1["card-top-zg"]["badgeText"] == "Starlink 100%"
-            assert "52%" in (s1["card-other-ua-mixed"]["badgeText"] or "")
-            # Collapsed card text traps: $789 must NOT match B787-9 (~3%), 223 kg CO2e must NOT match A220-300, 175 € must NOT match E175 100%!
-            assert s1["card-top-ua"]["badgeText"] == "Starlink ~51%*", f"UC1 $789 trap failed: {s1['card-top-ua']}"
+            assert UA_MIXED_PCT in (s1["card-other-ua-mixed"]["badgeText"] or ""), f"UC1 mixed pct mismatch: {s1['card-other-ua-mixed']}"
+            # Collapsed card text traps: $789 must NOT match B787-9, 223 kg CO2e must NOT match A220-300, 175 € must NOT match E175 100%!
+            assert s1["card-top-ua"]["badgeText"] == UA_FLEET_AVG_BADGE, f"UC1 $789 trap failed: {s1['card-top-ua']}"
             assert s1["card-top-aa"]["badgeText"] == "Starlink Q1 2027", f"UC1 223 kg CO2e trap failed: {s1['card-top-aa']}"
             assert s1["card-other-wn"]["badgeText"] != "Starlink 100%", f"UC1 175 € E175 trap failed: {s1['card-other-wn']}"
-            print("[PASS] UC1-UC3: Initial load (midnight [null,30] SSR ~94%, $789/223kg/175€ traps safe, live .PTuQse spans, baggage/emissions, 0 foreign nodes, 0 overlap)")
+            print(f"[PASS] UC1-UC3: Initial load (midnight [null,30] SSR {UA_A321NEO_BADGE}, $789/223kg/175€ traps safe, live .PTuQse spans, baggage/emissions, 0 foreign nodes, 0 overlap)")
 
             # --- UC9: All 4 filter modes on collapsed cards with empty .m9ravf ---
             click_filter(page, "Likely")
@@ -1259,15 +1278,15 @@ def run_suite():
                 assert s4[cid]["badgeVisible"] and s4[cid]["badgeInsideCard"]
                 if cid != "card-top-ua":
                     assert s4[cid]["cardHeight"] == s1[cid]["cardHeight"]
-            assert s4["card-top-ua"]["badgeText"] == "Starlink ~94%"
-            assert s4["card-top-ua"]["legBadges"] == ["Starlink ~94%"]
+            assert s4["card-top-ua"]["badgeText"] == UA_A321NEO_BADGE
+            assert s4["card-top-ua"]["legBadges"] == [UA_A321NEO_BADGE]
             assert_expanded_zero_overlap(page, "card-top-ua")
 
-            # Multi-leg expand (2 legs: SkyWest E175 100% + .often-delayed + UA B787-9 ~3%)
+            # Multi-leg expand (2 legs: SkyWest E175 100% + .often-delayed + UA B787-9)
             page.locator("#card-other-ua-mixed .chev-btn").click()
             page.wait_for_timeout(450)
             s4_multi = get_overlay_state(page, ["card-other-ua-mixed"])
-            assert s4_multi["card-other-ua-mixed"]["legBadges"] == ["Starlink 100%", "Starlink ~3%"], f"UC4 multi-leg badges wrong: {s4_multi}"
+            assert s4_multi["card-other-ua-mixed"]["legBadges"] == ["Starlink 100%", UA_B787_BADGE], f"UC4 multi-leg badges wrong: {s4_multi}"
             multi_geom = assert_expanded_zero_overlap(page, "card-other-ua-mixed")
             assert multi_geom["legCount"] == 2
             page.screenshot(path=os.path.join(SCREENSHOT_DIR, "e2e_v203_expanded.png"))
@@ -1281,7 +1300,7 @@ def run_suite():
             for cid in best_ids:
                 assert s5[cid]["instanceId"] == s1[cid]["instanceId"]
                 assert_zero_text_overlap(page, cid)
-            assert s5["card-top-ua"]["badgeText"] == "Starlink ~94%"
+            assert s5["card-top-ua"]["badgeText"] == UA_A321NEO_BADGE
             assert s5["card-top-ua"]["legBadges"] == []
             print("[PASS] UC4 & UC5: Single & multi-leg expand/fold -> 0 drops, 0px jiggle, 0 expanded header & per-leg overlap")
 
@@ -1314,16 +1333,16 @@ def run_suite():
             page.wait_for_timeout(450)
             print("[PASS] UC7 & UC8: View more flights (under active filter) & Best <-> Cheapest tab switching clean")
 
-            # --- UC10: Apply Likely (>=50%) and expand 3% B787 card -> stays readable! ---
+            # --- UC10: Apply Likely (>=50%) and expand low-probability B787 card -> stays readable! ---
             click_filter(page, "Likely")
             page.locator("#card-top-ua-787 .chev-btn").click()
             page.wait_for_timeout(450)
             s10 = get_overlay_state(page, ["card-top-ua-787"])
-            assert s10["card-top-ua-787"]["cardVisible"] and s10["card-top-ua-787"]["badgeText"] == "Starlink ~3%"
+            assert s10["card-top-ua-787"]["cardVisible"] and s10["card-top-ua-787"]["badgeText"] == UA_B787_BADGE
             page.screenshot(path=os.path.join(SCREENSHOT_DIR, "e2e_v203_filtered_expanded.png"))
             page.locator("#card-top-ua-787 .chev-btn").click()
             click_filter(page, "All")
-            print("[PASS] UC10: Likely (>=50%) filter keeps expanded 3% card readable while inspecting")
+            print(f"[PASS] UC10: Likely (>=50%) filter keeps expanded {UA_B787_BADGE} card readable while inspecting")
 
             # --- UC14, UC15 & UC16: Calendar dialog genuinely hides filter bar (z-index 7 < 30) & restores after >250ms close + Tooltip ---
             page.locator("#departure-date-input").click()
@@ -1359,7 +1378,7 @@ def run_suite():
                 const p = document.querySelector('[data-gf-starlink-tooltip]')?.shadowRoot?.querySelector('.gfs-tooltip');
                 return { visible: p?.classList.contains('is-visible') || false, text: p?.textContent || '' };
             }""")
-            assert tt["visible"] and "76 / 81" in tt["text"] and "MileagePlus" in tt["text"] and "United FleetRadar" in tt["text"], f"UC16 tooltip wrong: {tt}"
+            assert tt["visible"] and UA_A321NEO_RATIO in tt["text"] and "MileagePlus" in tt["text"] and "United FleetRadar" in tt["text"], f"UC16 tooltip wrong: {tt}"
             page.mouse.click(20, 20)
             page.wait_for_timeout(150)
             assert not page.evaluate("() => document.querySelector('[data-gf-starlink-tooltip]')?.shadowRoot?.querySelector('.gfs-tooltip')?.classList.contains('is-visible') || false")
@@ -1384,9 +1403,9 @@ def run_suite():
                     assert mob_exp["legCount"] == 2, f"UC25 412px expected 2 leg badges: {mob_exp}"
                     page.locator("#card-other-ua-mixed .chev-btn").click()
                     page.wait_for_timeout(350)
-                    # Trigger genuine 0-match state at 412px (temporarily hide 100% cards) so Reset button is genuinely visible & measure dock zero-clipping
+                    # Trigger genuine 0-match state at 412px (temporarily hide all 100% cards) so Reset button is genuinely visible & measure dock zero-clipping
                     page.evaluate("""() => {
-                        for (const id of ['card-top-zg', 'card-more-ha']) {
+                        for (const id of ['card-top-zg', 'card-more-ha', 'card-top-ua-midnight', 'card-top-ua']) {
                             const el = document.getElementById(id);
                             if (el) el.hidden = true;
                         }
@@ -1420,7 +1439,7 @@ def run_suite():
                     assert not dock_clip["barClipped"] and not dock_clip["toggleClipped"], f"UC25 412px dock clipped: {dock_clip}"
                     click_filter(page, "Reset")
                     page.evaluate("""() => {
-                        for (const id of ['card-top-zg', 'card-more-ha']) {
+                        for (const id of ['card-top-zg', 'card-more-ha', 'card-top-ua-midnight', 'card-top-ua']) {
                             const el = document.getElementById(id);
                             if (el) el.hidden = false;
                         }
@@ -1535,16 +1554,16 @@ def run_suite():
             # --- UC17 & UC18: Date stepper '>' (focused input) + city-MID tfs (NYC /m/02_286 -> MIA) + live .PTuQse + async XHR batchexecute upgrade ---
             nyc_ids = ["card-nyc-aa", "card-nyc-dl", "card-nyc-ua", "card-nyc-b6"]
             page.locator("#dep-next-btn").click()
-            page.wait_for_timeout(200)  # BEFORE async 350ms XHR arrives -> DOM fallback ~51%*
+            page.wait_for_timeout(200)  # BEFORE async 350ms XHR arrives -> DOM fallback fleet average
             s17_before_xhr = get_overlay_state(page, ["card-nyc-ua"])
-            assert s17_before_xhr["card-nyc-ua"]["badgeText"] == "Starlink ~51%*", f"UC17 pre-XHR fallback wrong: {s17_before_xhr}"
-            page.wait_for_timeout(650)  # AFTER async XHR batchexecute arrives -> dynamically upgrades to exact A321neo ~94%!
+            assert s17_before_xhr["card-nyc-ua"]["badgeText"] == UA_FLEET_AVG_BADGE, f"UC17 pre-XHR fallback wrong: {s17_before_xhr}"
+            page.wait_for_timeout(650)  # AFTER async XHR batchexecute arrives -> dynamically upgrades to exact A321neo!
             assert page.evaluate("() => document.activeElement?.id") == "departure-date-input"
             assert_no_ghost_badges("UC17-xhr")
             s17 = get_overlay_state(page, nyc_ids)
             assert s17["card-nyc-aa"]["badgeText"] == "Starlink Q1 2027", f"UC17 AA wrong: {s17['card-nyc-aa']}"
             assert s17["card-nyc-dl"]["badgeText"] == "No Starlink", f"UC17 DL wrong: {s17['card-nyc-dl']}"
-            assert s17["card-nyc-ua"]["badgeText"] == "Starlink ~94%", f"UC17 async XHR city-MID upgrade failed: {s17['card-nyc-ua']}"
+            assert s17["card-nyc-ua"]["badgeText"] == UA_A321NEO_BADGE, f"UC17 async XHR city-MID upgrade failed: {s17['card-nyc-ua']}"
             assert s17["card-nyc-b6"]["badgeText"] == "No Starlink", f"UC17 B6 wrong: {s17['card-nyc-b6']}"
             for cid in nyc_ids:
                 assert s17[cid]["badgeVisible"] and s17[cid]["badgeInsideCard"]
@@ -1558,7 +1577,7 @@ def run_suite():
             page.wait_for_timeout(450)
             assert page.evaluate("() => document.activeElement?.id") == "departure-date-input"
             assert_no_ghost_badges("UC18")
-            print("[PASS] UC17 & UC18: Date stepper + city-MID tfs (/m/02_286->MIA) + async XHR batchexecute upgrade (~51%*->~94%) + typing+Enter")
+            print(f"[PASS] UC17 & UC18: Date stepper + city-MID tfs (/m/02_286->MIA) + async XHR batchexecute upgrade ({UA_FLEET_AVG_BADGE}->{UA_A321NEO_BADGE}) + typing+Enter")
 
             # --- UC20: Native Google Flights filters (Stops, Airlines, AND Price w/ native inline display:none) + count exclusion + Starlink Reset preserves native display:none ---
             page.locator("#native-stops-filter").select_option("nonstop")

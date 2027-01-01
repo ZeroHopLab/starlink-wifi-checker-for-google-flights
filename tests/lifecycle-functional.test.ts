@@ -1,7 +1,20 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import datasetRaw from '../shared/data/starlink-fleet.json';
+import { StarlinkDatasetSchema } from '../shared/schema.js';
 import { parseAfInitDataScript } from '../extension/src/extractors/payload-parser.js';
 import { bootstrapGoogleFlightsStarlink } from '../extension/src/content/index.js';
+
+const liveDataset = StarlinkDatasetSchema.parse(datasetRaw);
+const uaA321Neo = liveDataset.airlines['UA']!.fleet.find((f) => f.variant === 'A321NEO')!;
+const uaA321NeoBadge =
+  uaA321Neo.equipped / uaA321Neo.total >= 0.995
+    ? 'Starlink 100%'
+    : `Starlink ~${Math.round((uaA321Neo.equipped / uaA321Neo.total) * 100)}%`;
+const uaFleetTotals = liveDataset.airlines['UA']!.fleetTotals!;
+const uaFleetAvgBadge = `Starlink ~${Math.round((uaFleetTotals.equipped / uaFleetTotals.total) * 100)}%*`;
+const wnFleetTotals = liveDataset.airlines['WN']!.fleetTotals!;
+const wnFleetAvgBadge = `Starlink ~${Math.round((wnFleetTotals.equipped / wnFleetTotals.total) * 100)}%*`;
 
 function createFlightCardHtml(opts: {
   id: string;
@@ -188,7 +201,7 @@ describe('Zero-Mutation Overlay lifecycle tests (zero drop/reattach on expand, f
     const initialNodes = new Map(
       visibleCardIds.map((id) => [id, getOverlayBadgeForCard(id)!]),
     );
-    expect(initialNodes.get('top-ua')!.shadowRoot?.textContent).toContain('Starlink ~51%*');
+    expect(initialNodes.get('top-ua')!.shadowRoot?.textContent).toContain(uaFleetAvgBadge);
 
     // 2. EXPAND top-ua -> exact same badge DOM node updates IN PLACE to ~94%, and ALL sibling badge nodes stay untouched!
     const topUa = document.getElementById('top-ua')!;
@@ -198,7 +211,7 @@ describe('Zero-Mutation Overlay lifecycle tests (zero drop/reattach on expand, f
     for (const id of visibleCardIds) {
       expect(getOverlayBadgeForCard(id)).toBe(initialNodes.get(id));
     }
-    expect(initialNodes.get('top-ua')!.shadowRoot?.textContent).toContain('Starlink ~94%');
+    expect(initialNodes.get('top-ua')!.shadowRoot?.textContent).toContain(uaA321NeoBadge);
     expect(getOverlayLegBadgesForCard('top-ua')).toHaveLength(1);
 
     // 3. FOLD top-ua back -> exact same badge DOM node stays mounted with cached ~94%, leg overlay cleaned up!
@@ -208,7 +221,7 @@ describe('Zero-Mutation Overlay lifecycle tests (zero drop/reattach on expand, f
     for (const id of visibleCardIds) {
       expect(getOverlayBadgeForCard(id)).toBe(initialNodes.get(id));
     }
-    expect(initialNodes.get('top-ua')!.shadowRoot?.textContent).toContain('Starlink ~94%');
+    expect(initialNodes.get('top-ua')!.shadowRoot?.textContent).toContain(uaA321NeoBadge);
     expect(getOverlayLegBadgesForCard('top-ua')).toHaveLength(0);
 
     // 4. Simulate Wiz recycling `top-ua` <li> for a completely different Returning flight (Delta) ->
@@ -238,7 +251,7 @@ describe('Zero-Mutation Overlay lifecycle tests (zero drop/reattach on expand, f
     otherList.insertBefore(temp.firstElementChild!, viewMore);
     controller.scanNow();
 
-    expect(getOverlayBadgeForCard('other-wn')!.shadowRoot?.textContent).toContain('Starlink ~6%*');
+    expect(getOverlayBadgeForCard('other-wn')!.shadowRoot?.textContent).toContain(wnFleetAvgBadge);
   });
 
   it('re-scans immediately when date/route changes while focus stays in the date <input> and isolates stale payloads/filters', async () => {
@@ -328,7 +341,7 @@ describe('Zero-Mutation Overlay lifecycle tests (zero drop/reattach on expand, f
     filterButtons.find((b) => b.textContent?.includes('All'))!.click();
     expect(getOverlayBadgeForCard('nyc-aa')!.shadowRoot?.textContent).toContain('Starlink Q1 2027');
     expect(getOverlayBadgeForCard('nyc-dl')!.shadowRoot?.textContent).toContain('No Starlink');
-    expect(getOverlayBadgeForCard('nyc-ua')!.shadowRoot?.textContent).toContain('Starlink ~51%*');
+    expect(getOverlayBadgeForCard('nyc-ua')!.shadowRoot?.textContent).toContain(uaFleetAvgBadge);
   });
 
   it('excludes natively hidden cards & selected outbound summary cards from counts, shows Reset on 0 visible matches, and preserves native display:none & CSS hiding (F7)', async () => {
@@ -445,7 +458,7 @@ describe('Zero-Mutation Overlay lifecycle tests (zero drop/reattach on expand, f
     expect(filterHost.style.display).toBe('block');
 
     // Wiz in-place recycling: mutate ONLY aria-label and textNode.nodeValue (NO innerHTML replacement!)
-    expect(getOverlayBadgeForCard('wiz-card')!.shadowRoot?.textContent).toContain('Starlink ~51%*');
+    expect(getOverlayBadgeForCard('wiz-card')!.shadowRoot?.textContent).toContain(uaFleetAvgBadge);
     const card = document.getElementById('wiz-card')!;
     card.querySelector('.JMc5Xc')!.setAttribute(
       'aria-label',
@@ -563,7 +576,7 @@ describe('Zero-Mutation Overlay lifecycle tests (zero drop/reattach on expand, f
       await new Promise((r) => setTimeout(r, 220));
       // Returning payload MUST NOT have been pruned and MUST match exact Airbus A321neo (~94%)!
       expect(getOverlayBadgeForCard('ret-card-ua')!.shadowRoot?.textContent).toContain(
-        'Starlink ~94%',
+        uaA321NeoBadge,
       );
     } finally {
       window.history.replaceState({}, '', '/');

@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2027-01-01T14:45:00.830Z",
+  "generatedAt": "2027-01-01T14:56:43.374Z",
   "dataAsOf": "2027-01-01",
   "airlines": {
     "UA": {
@@ -20,29 +20,29 @@
       "loyaltyProgram": "MileagePlus",
       "liveTrackerUrlTemplate": "https://fleetradar.united.com/program/starlink?flight={flightNumber}&date={date}",
       "fleetTotals": {
-        "equipped": 774,
-        "total": 1526
+        "equipped": 826,
+        "total": 1536
       },
       "fleet": [
         {
           "baseFamily": "CRJ550",
           "variant": "CRJ550",
           "label": "CRJ-550 (United Express)",
-          "equipped": 103,
-          "total": 103,
+          "equipped": 107,
+          "total": 107,
           "status": "complete",
           "source": "United FleetRadar",
-          "updatedAt": "2026-12-12"
+          "updatedAt": "2027-01-01"
         },
         {
           "baseFamily": "E175",
           "variant": "E175",
           "label": "Embraer 175 (United Express)",
-          "equipped": 252,
-          "total": 252,
+          "equipped": 255,
+          "total": 255,
           "status": "complete",
           "source": "United FleetRadar",
-          "updatedAt": "2026-12-12"
+          "updatedAt": "2027-01-01"
         },
         {
           "baseFamily": "E145",
@@ -60,49 +60,49 @@
           "subfamily": "A321-NEO",
           "variant": "A321NEO",
           "label": "Airbus A321neo",
-          "equipped": 76,
-          "total": 81,
-          "status": "installing",
+          "equipped": 84,
+          "total": 84,
+          "status": "complete",
           "source": "United FleetRadar",
-          "updatedAt": "2026-12-12"
+          "updatedAt": "2027-01-01"
         },
         {
           "baseFamily": "B737",
           "subfamily": "B737-NG",
           "label": "Boeing 737 (700/800/900)",
-          "equipped": 224,
+          "equipped": 232,
           "total": 329,
           "status": "installing",
           "source": "United FleetRadar",
-          "updatedAt": "2026-12-12"
+          "updatedAt": "2027-01-01"
         },
         {
           "baseFamily": "B737",
           "subfamily": "B737-MAX",
           "label": "Boeing 737 MAX (MAX 8/9)",
-          "equipped": 107,
+          "equipped": 130,
           "total": 316,
           "status": "installing",
           "source": "United FleetRadar",
-          "updatedAt": "2026-12-12"
+          "updatedAt": "2027-01-01"
         },
         {
           "baseFamily": "B777",
           "label": "Boeing 777",
-          "equipped": 8,
+          "equipped": 10,
           "total": 94,
           "status": "installing",
           "source": "United FleetRadar",
-          "updatedAt": "2026-12-12"
+          "updatedAt": "2027-01-01"
         },
         {
           "baseFamily": "B787",
           "label": "Boeing 787 Dreamliner",
-          "equipped": 3,
+          "equipped": 5,
           "total": 100,
           "status": "installing",
           "source": "United FleetRadar",
-          "updatedAt": "2026-12-12"
+          "updatedAt": "2027-01-01"
         },
         {
           "baseFamily": "B767",
@@ -143,9 +143,10 @@
       ],
       "notes": "Free gate-to-gate Starlink for MileagePlus members (free to join). Official tail-level flight lookup available up to 3 days before departure.",
       "sources": [
-        "https://fleetradar.united.com/program/starlink"
+        "https://fleetradar.united.com/program/starlink",
+        "https://www.doesmyflighthavestarlink.com/airlines/united-airlines"
       ],
-      "updatedAt": "2026-12-12"
+      "updatedAt": "2027-01-01"
     },
     "AS": {
       "iata": "AS",
@@ -162,39 +163,17 @@
       "liveTrackerUrlTemplate": "https://airlinestarlinktracker.com/airlines/alaska",
       "fleetTotals": {
         "equipped": 129,
-        "total": 360
+        "total": 348
       },
       "fleet": [
         {
           "baseFamily": "E175",
           "variant": "E175",
-          "label": "Embraer 175 (Horizon / SkyWest)",
+          "label": "Embraer 175",
           "equipped": 93,
           "total": 93,
           "status": "complete",
-          "source": "Alaska Airlines Starlink Tracker",
-          "updatedAt": "2026-12-01"
-        },
-        {
-          "baseFamily": "B737",
-          "subfamily": "B737-MAX",
-          "variant": "B737-MAX8",
-          "label": "Boeing 737 MAX 8",
-          "equipped": 12,
-          "total": 20,
-          "status": "installing",
-          "source": "Alaska Airlines Starlink Tracker",
-          "updatedAt": "2026-12-01"
-        },
-        {
-          "baseFamily": "B737",
-          "subfamily": "B737-MAX",
-          "variant": "B737-MAX9",
-          "label": "Boeing 737 MAX 9",
-          "equipped": 24,
-          "total": 80,
-          "status": "installing",
-          "source": "Alaska Airlines Starlink Tracker",
+          "source": "Alaska Airlines Official Tracker",
           "updatedAt": "2026-12-01"
         },
         {
@@ -203,20 +182,51 @@
           "variant": "B737-800",
           "label": "Boeing 737-800",
           "equipped": 0,
-          "total": 61,
+          "total": 59,
           "status": "coming_soon",
-          "source": "Alaska Airlines Starlink Tracker",
+          "source": "Alaska Airlines Official Tracker",
+          "updatedAt": "2026-12-01"
+        },
+        {
+          "baseFamily": "B737",
+          "subfamily": "B737-MAX",
+          "variant": "B737-MAX8",
+          "label": "Boeing 737-8 MAX",
+          "equipped": 12,
+          "total": 20,
+          "status": "installing",
+          "source": "Alaska Airlines Official Tracker",
           "updatedAt": "2026-12-01"
         },
         {
           "baseFamily": "B737",
           "subfamily": "B737-NG",
           "variant": "B737-900",
-          "label": "Boeing 737-900 / 900ER",
+          "label": "Boeing 737-900 ER",
           "equipped": 0,
-          "total": 91,
+          "total": 79,
           "status": "coming_soon",
-          "source": "Alaska Airlines Starlink Tracker",
+          "source": "Alaska Airlines Official Tracker",
+          "updatedAt": "2026-12-01"
+        },
+        {
+          "baseFamily": "B737",
+          "subfamily": "B737-MAX",
+          "variant": "B737-MAX9",
+          "label": "Boeing 737-9 MAX",
+          "equipped": 24,
+          "total": 80,
+          "status": "installing",
+          "source": "Alaska Airlines Official Tracker",
+          "updatedAt": "2026-12-01"
+        },
+        {
+          "baseFamily": "B787",
+          "label": "Boeing 787 Dreamliner",
+          "equipped": 0,
+          "total": 6,
+          "status": "coming_soon",
+          "source": "Alaska Airlines Official Tracker",
           "updatedAt": "2026-12-01"
         },
         {
@@ -229,20 +239,12 @@
           "status": "coming_soon",
           "source": "Alaska Airlines Starlink Tracker",
           "updatedAt": "2026-12-01"
-        },
-        {
-          "baseFamily": "B787",
-          "label": "Boeing 787",
-          "equipped": 0,
-          "total": 4,
-          "status": "coming_soon",
-          "source": "Alaska Airlines Starlink Tracker",
-          "updatedAt": "2026-12-01"
         }
       ],
       "notes": "Free Starlink for Atmos Rewards members (sponsored by T-Mobile). Full fleet completion targeted by end of 2027.",
       "sources": [
-        "https://airlinestarlinktracker.com/airlines"
+        "https://airlinestarlinktracker.com/airlines",
+        "https://news.alaskaair.com/alaska-airlines-wifi-connectivity/"
       ],
       "updatedAt": "2026-12-01"
     },
@@ -262,24 +264,23 @@
       },
       "fleet": [
         {
-          "baseFamily": "A330",
-          "variant": "A330-200",
-          "label": "Airbus A330-200",
-          "equipped": 24,
-          "total": 24,
-          "status": "complete",
-          "source": "Alaska/Hawaiian Starlink Tracker",
-          "updatedAt": "2026-12-01"
-        },
-        {
           "baseFamily": "A321",
           "subfamily": "A321-NEO",
           "variant": "A321NEO",
-          "label": "Airbus A321neo",
+          "label": "Airbus A321-200neo",
           "equipped": 18,
           "total": 18,
           "status": "complete",
-          "source": "Alaska/Hawaiian Starlink Tracker",
+          "source": "Alaska Airlines Official Tracker",
+          "updatedAt": "2026-12-01"
+        },
+        {
+          "baseFamily": "A330",
+          "label": "Airbus A330",
+          "equipped": 24,
+          "total": 24,
+          "status": "complete",
+          "source": "Alaska Airlines Official Tracker",
           "updatedAt": "2026-12-01"
         },
         {
@@ -306,7 +307,8 @@
       ],
       "notes": "All transpacific Airbus A330 and A321neo flights have complimentary Starlink. Inter-island Boeing 717 hops do not.",
       "sources": [
-        "https://airlinestarlinktracker.com/airlines"
+        "https://airlinestarlinktracker.com/airlines",
+        "https://news.alaskaair.com/alaska-airlines-wifi-connectivity/"
       ],
       "updatedAt": "2026-12-01"
     },
@@ -320,26 +322,27 @@
       "wifiPricing": "free_loyalty_login",
       "loyaltyProgram": "Rapid Rewards",
       "fleetTotals": {
-        "equipped": 47,
+        "equipped": 82,
         "total": 810
       },
       "fleet": [
         {
           "baseFamily": "B737",
           "label": "Boeing 737 Fleet (700/800/MAX 8)",
-          "equipped": 47,
+          "equipped": 82,
           "total": 810,
           "status": "installing",
           "notes": "47 confirmed as of Oct 15, 2026; targeting 200+ by end of 2026 and full fleet by fall 2027.",
           "source": "CAPA / Aviation Week",
-          "updatedAt": "2026-10-15"
+          "updatedAt": "2026-12-30"
         }
       ],
       "notes": "Free Starlink for Rapid Rewards members (via T-Mobile). Rapid installation underway through fall 2027.",
       "sources": [
-        "https://airlinestarlinktracker.com/airlines"
+        "https://airlinestarlinktracker.com/airlines",
+        "https://www.doesmyflighthavestarlink.com/airlines/southwest-airlines"
       ],
-      "updatedAt": "2026-10-21"
+      "updatedAt": "2026-12-30"
     },
     "XE": {
       "iata": "XE",
@@ -351,18 +354,18 @@
       "status": "active",
       "wifiPricing": "free_no_login",
       "fleetTotals": {
-        "equipped": 55,
-        "total": 55
+        "equipped": 60,
+        "total": 60
       },
       "fleet": [
         {
           "baseFamily": "E145",
           "label": "Embraer ERJ-135 / ERJ-145",
-          "equipped": 51,
-          "total": 51,
+          "equipped": 56,
+          "total": 56,
           "status": "complete",
           "source": "JSX",
-          "updatedAt": "2026-04-27"
+          "updatedAt": "2026-12-27"
         },
         {
           "baseFamily": "ATR42",
@@ -376,9 +379,10 @@
       ],
       "notes": "100% of JSX aircraft have free gate-to-gate Starlink with no login required.",
       "sources": [
-        "https://airlinestarlinktracker.com/airlines"
+        "https://airlinestarlinktracker.com/airlines",
+        "https://www.doesmyflighthavestarlink.com/airlines/jsx"
       ],
-      "updatedAt": "2026-04-27"
+      "updatedAt": "2026-12-27"
     },
     "ZG": {
       "iata": "ZG",
@@ -391,7 +395,7 @@
       "wifiPricing": "free_no_login",
       "fleetTotals": {
         "equipped": 8,
-        "total": 8
+        "total": 9
       },
       "fleet": [
         {
@@ -407,9 +411,10 @@
       ],
       "notes": "Entire ZIPAIR fleet of 8 Boeing 787-8s is equipped with free Starlink in every cabin.",
       "sources": [
-        "https://airlinestarlinktracker.com/airlines"
+        "https://airlinestarlinktracker.com/airlines",
+        "https://www.doesmyflighthavestarlink.com/airlines/zipair"
       ],
-      "updatedAt": "2026-07-29"
+      "updatedAt": "2026-12-27"
     },
     "BT": {
       "iata": "BT",
@@ -469,11 +474,11 @@
         {
           "baseFamily": "A350",
           "label": "Airbus A350 (900 / 1000)",
-          "equipped": 58,
-          "total": 58,
+          "equipped": 67,
+          "total": 67,
           "status": "complete",
           "source": "Qatar Airways",
-          "updatedAt": "2026-11-16"
+          "updatedAt": "2026-12-23"
         },
         {
           "baseFamily": "B787",
@@ -526,9 +531,10 @@
       ],
       "notes": "100% of Qatar B777, A350, and B787-8 widebodies are equipped; B787-9 nearly complete. Free for Privilege Club members (45 min free without login).",
       "sources": [
-        "https://airlinestarlinktracker.com/airlines"
+        "https://airlinestarlinktracker.com/airlines",
+        "https://www.doesmyflighthavestarlink.com/airlines/qatar-airways"
       ],
-      "updatedAt": "2026-11-16"
+      "updatedAt": "2026-12-23"
     },
     "EK": {
       "iata": "EK",
@@ -539,7 +545,7 @@
       "status": "active",
       "wifiPricing": "free_no_login",
       "fleetTotals": {
-        "equipped": 84,
+        "equipped": 85,
         "total": 250
       },
       "fleet": [
@@ -556,12 +562,12 @@
         {
           "baseFamily": "A380",
           "label": "Airbus A380 (shared 777/A380 rollout)",
-          "equipped": 20,
+          "equipped": 37,
           "total": 96,
           "status": "installing",
           "notes": "Part of 84 combined B777/A380 Starlink aircraft as of Dec 1, 2026; full 232-aircraft rollout targeted mid-2027.",
           "source": "Emirates",
-          "updatedAt": "2026-12-01"
+          "updatedAt": "2026-12-29"
         },
         {
           "baseFamily": "A350",
@@ -576,9 +582,10 @@
       ],
       "notes": "84 of 232 B777/A380 aircraft equipped as of Dec 1, 2026. Free in every cabin with no login.",
       "sources": [
-        "https://airlinestarlinktracker.com/airlines"
+        "https://airlinestarlinktracker.com/airlines",
+        "https://www.doesmyflighthavestarlink.com/airlines/emirates"
       ],
-      "updatedAt": "2026-12-01"
+      "updatedAt": "2026-12-29"
     },
     "AF": {
       "iata": "AF",
@@ -592,26 +599,26 @@
       "loyaltyProgram": "Flying Blue",
       "fleetTotals": {
         "equipped": 165,
-        "total": 225
+        "total": 260
       },
       "fleet": [
         {
           "baseFamily": "A220",
           "label": "Airbus A220",
-          "equipped": 32,
-          "total": 42,
-          "status": "installing",
+          "equipped": 44,
+          "total": 44,
+          "status": "complete",
           "source": "Air France",
-          "updatedAt": "2026-11-03"
+          "updatedAt": "2026-12-27"
         },
         {
           "baseFamily": "A350",
           "label": "Airbus A350",
-          "equipped": 28,
+          "equipped": 34,
           "total": 36,
           "status": "installing",
           "source": "Air France",
-          "updatedAt": "2026-11-03"
+          "updatedAt": "2026-12-27"
         },
         {
           "baseFamily": "B777",
@@ -643,9 +650,10 @@
       ],
       "notes": "70% of fleet equipped as of Nov 3, 2026 (targeting 80% by end of 2026 and 100% in 2027). Free for Flying Blue members.",
       "sources": [
-        "https://airlinestarlinktracker.com/airlines"
+        "https://airlinestarlinktracker.com/airlines",
+        "https://www.doesmyflighthavestarlink.com/airlines/air-france"
       ],
-      "updatedAt": "2026-11-03"
+      "updatedAt": "2026-12-27"
     },
     "SK": {
       "iata": "SK",
@@ -660,8 +668,8 @@
       "wifiPricing": "free_loyalty_login",
       "loyaltyProgram": "EuroBonus",
       "fleetTotals": {
-        "equipped": 81,
-        "total": 116
+        "equipped": 82,
+        "total": 141
       },
       "fleet": [
         {
@@ -669,11 +677,11 @@
           "subfamily": "A320-NEO",
           "variant": "A320NEO",
           "label": "Airbus A320neo",
-          "equipped": 81,
-          "total": 81,
+          "equipped": 82,
+          "total": 82,
           "status": "complete",
           "source": "SAS Group",
-          "updatedAt": "2026-09-01"
+          "updatedAt": "2026-12-27"
         },
         {
           "baseFamily": "A330",
@@ -705,9 +713,10 @@
       ],
       "notes": "All 81 Airbus A320neos (~70% of SAS fleet) have free gate-to-gate Starlink for EuroBonus members.",
       "sources": [
-        "https://airlinestarlinktracker.com/airlines"
+        "https://airlinestarlinktracker.com/airlines",
+        "https://www.doesmyflighthavestarlink.com/airlines/sas"
       ],
-      "updatedAt": "2026-09-01"
+      "updatedAt": "2026-12-27"
     },
     "VS": {
       "iata": "VS",
@@ -720,7 +729,7 @@
       "loyaltyProgram": "Flying Club",
       "fleetTotals": {
         "equipped": 15,
-        "total": 42
+        "total": 43
       },
       "fleet": [
         {
@@ -757,9 +766,10 @@
       ],
       "notes": "All 12 A350-1000s completed June 2026; 787-9 rollout underway. Free for Flying Club members.",
       "sources": [
-        "https://airlinestarlinktracker.com/airlines"
+        "https://airlinestarlinktracker.com/airlines",
+        "https://www.doesmyflighthavestarlink.com/airlines/virgin-atlantic"
       ],
-      "updatedAt": "2026-06-02"
+      "updatedAt": "2026-12-27"
     },
     "WS": {
       "iata": "WS",
@@ -771,7 +781,7 @@
       "wifiPricing": "free_loyalty_login",
       "loyaltyProgram": "WestJet Rewards",
       "fleetTotals": {
-        "equipped": 105,
+        "equipped": 125,
         "total": 185
       },
       "fleet": [
@@ -780,11 +790,11 @@
           "subfamily": "B737-MAX",
           "variant": "B737-MAX8",
           "label": "Boeing 737 MAX 8",
-          "equipped": 42,
-          "total": 52,
-          "status": "installing",
+          "equipped": 69,
+          "total": 69,
+          "status": "complete",
           "source": "WestJet",
-          "updatedAt": "2026-11-27"
+          "updatedAt": "2026-12-27"
         },
         {
           "baseFamily": "B737",
@@ -830,9 +840,10 @@
       ],
       "notes": "Over 100 Boeing 737-800 and 737 MAX 8 aircraft equipped with WestJet Wi-Fi presented by TELUS (Starlink). Free for WestJet Rewards members.",
       "sources": [
-        "https://airlinestarlinktracker.com/airlines"
+        "https://airlinestarlinktracker.com/airlines",
+        "https://www.doesmyflighthavestarlink.com/airlines/westjet"
       ],
-      "updatedAt": "2026-11-27"
+      "updatedAt": "2026-12-27"
     },
     "EI": {
       "iata": "EI",
@@ -843,8 +854,8 @@
       "status": "active",
       "wifiPricing": "free_no_login",
       "fleetTotals": {
-        "equipped": 22,
-        "total": 58
+        "equipped": 26,
+        "total": 64
       },
       "fleet": [
         {
@@ -881,19 +892,20 @@
         {
           "baseFamily": "A320",
           "label": "Airbus A320 (Short-haul)",
-          "equipped": 1,
+          "equipped": 2,
           "total": 35,
           "status": "installing",
           "notes": "Short-haul A320 rollout started Nov 2026; 29 aircraft expected in early 2027.",
           "source": "Aer Lingus",
-          "updatedAt": "2026-11-23"
+          "updatedAt": "2026-12-28"
         }
       ],
       "notes": "Free Starlink on all transatlantic routes (A330 / A321LR / A321XLR) as of Nov 2026; short-haul A320 rollout just starting.",
       "sources": [
-        "https://airlinestarlinktracker.com/airlines"
+        "https://airlinestarlinktracker.com/airlines",
+        "https://www.doesmyflighthavestarlink.com/airlines/aer-lingus"
       ],
-      "updatedAt": "2026-11-23"
+      "updatedAt": "2026-12-28"
     },
     "IB": {
       "iata": "IB",
@@ -905,8 +917,8 @@
       "status": "active",
       "wifiPricing": "free_no_login",
       "fleetTotals": {
-        "equipped": 16,
-        "total": 94
+        "equipped": 17,
+        "total": 104
       },
       "fleet": [
         {
@@ -932,27 +944,28 @@
         {
           "baseFamily": "A330",
           "label": "Airbus A330",
-          "equipped": 4,
+          "equipped": 5,
           "total": 18,
           "status": "installing",
           "source": "Iberia",
-          "updatedAt": "2026-11-18"
+          "updatedAt": "2026-12-27"
         },
         {
           "baseFamily": "A320",
           "label": "Airbus A320 Family (Short-haul)",
-          "equipped": 0,
+          "equipped": 1,
           "total": 46,
-          "status": "coming_soon",
+          "status": "installing",
           "source": "Iberia",
-          "updatedAt": "2026-11-18"
+          "updatedAt": "2026-12-27"
         }
       ],
       "notes": "All 8 Airbus A321XLRs completed Nov 2026; A350 and A330 retrofits underway. Free in every cabin.",
       "sources": [
-        "https://airlinestarlinktracker.com/airlines"
+        "https://airlinestarlinktracker.com/airlines",
+        "https://www.doesmyflighthavestarlink.com/airlines/iberia"
       ],
-      "updatedAt": "2026-11-18"
+      "updatedAt": "2026-12-27"
     },
     "BA": {
       "iata": "BA",
@@ -964,7 +977,7 @@
       "wifiPricing": "free_no_login",
       "fleetTotals": {
         "equipped": 45,
-        "total": 290
+        "total": 300
       },
       "fleet": [
         {
@@ -1177,8 +1190,8 @@
       "wifiPricing": "free_loyalty_login",
       "loyaltyProgram": "Miles & More / Travel ID",
       "fleetTotals": {
-        "equipped": 1,
-        "total": 45
+        "equipped": 7,
+        "total": 46
       },
       "fleet": [
         {
@@ -1186,18 +1199,19 @@
           "subfamily": "A320-NEO",
           "variant": "A320NEO",
           "label": "Airbus A320neo",
-          "equipped": 1,
+          "equipped": 2,
           "total": 5,
           "status": "installing",
           "source": "Lufthansa Group",
-          "updatedAt": "2026-11-09"
+          "updatedAt": "2026-12-28"
         }
       ],
       "notes": "First Starlink A320neo (OO-SBA) flew Nov 2026; 15 aircraft planned by H1 2027.",
       "sources": [
-        "https://airlinestarlinktracker.com/airlines"
+        "https://airlinestarlinktracker.com/airlines",
+        "https://www.doesmyflighthavestarlink.com/airlines/brussels-airlines"
       ],
-      "updatedAt": "2026-11-09"
+      "updatedAt": "2026-12-28"
     },
     "CM": {
       "iata": "CM",
@@ -1210,7 +1224,7 @@
       "loyaltyProgram": "ConnectMiles (Free for elites, Business & Starlink subscribers)",
       "fleetTotals": {
         "equipped": 28,
-        "total": 112
+        "total": 119
       },
       "fleet": [
         {
@@ -1225,9 +1239,10 @@
       ],
       "notes": "About 25% of fleet equipped as of Nov 2026; full fleet targeted mid-2027. Paid for most Economy passengers.",
       "sources": [
-        "https://airlinestarlinktracker.com/airlines"
+        "https://airlinestarlinktracker.com/airlines",
+        "https://www.doesmyflighthavestarlink.com/airlines/copa-airlines"
       ],
-      "updatedAt": "2026-11-18"
+      "updatedAt": "2026-12-27"
     },
     "KE": {
       "iata": "KE",
@@ -1238,34 +1253,35 @@
       "status": "active",
       "wifiPricing": "free_no_login",
       "fleetTotals": {
-        "equipped": 21,
-        "total": 140
+        "equipped": 50,
+        "total": 209
       },
       "fleet": [
         {
           "baseFamily": "A350",
           "label": "Airbus A350-900",
-          "equipped": 6,
+          "equipped": 14,
           "total": 15,
           "status": "installing",
           "source": "Korean Air",
-          "updatedAt": "2026-11-17"
+          "updatedAt": "2026-12-27"
         },
         {
           "baseFamily": "B777",
           "label": "Boeing 777-300ER",
-          "equipped": 10,
+          "equipped": 21,
           "total": 35,
           "status": "installing",
           "source": "Korean Air",
-          "updatedAt": "2026-11-17"
+          "updatedAt": "2026-12-27"
         }
       ],
       "notes": "Combined Korean Air + Asiana rollout reached ~42 of 208 aircraft (~20%) in Nov 2026, targeting H1 2027 completion.",
       "sources": [
-        "https://airlinestarlinktracker.com/airlines"
+        "https://airlinestarlinktracker.com/airlines",
+        "https://www.doesmyflighthavestarlink.com/airlines/korean-air"
       ],
-      "updatedAt": "2026-11-17"
+      "updatedAt": "2026-12-27"
     },
     "OZ": {
       "iata": "OZ",
@@ -1457,15 +1473,19 @@
       "aliases": [
         "Air NZ"
       ],
-      "status": "coming_soon",
-      "launchWindow": "Early 2027",
+      "status": "active",
       "wifiPricing": "free_no_login",
+      "fleetTotals": {
+        "equipped": 2,
+        "total": 61
+      },
       "fleet": [],
       "notes": "Free Starlink rolls out on domestic jets early 2027 and international jets mid-2027 (ATR/Q300 turboprops excluded).",
       "sources": [
-        "https://airlinestarlinktracker.com/airlines"
+        "https://airlinestarlinktracker.com/airlines",
+        "https://www.doesmyflighthavestarlink.com/airlines/air-new-zealand"
       ],
-      "updatedAt": "2026-11-30"
+      "updatedAt": "2026-12-25"
     },
     "FZ": {
       "iata": "FZ",
@@ -1473,15 +1493,19 @@
       "aliases": [
         "Flydubai"
       ],
-      "status": "coming_soon",
-      "launchWindow": "Late 2026 / 2027",
+      "status": "active",
       "wifiPricing": "free_no_login",
+      "fleetTotals": {
+        "equipped": 22,
+        "total": 100
+      },
       "fleet": [],
       "notes": "Starlink rollout underway across ~100 Boeing 737s; no confirmed passenger fleet count yet.",
       "sources": [
-        "https://airlinestarlinktracker.com/airlines"
+        "https://airlinestarlinktracker.com/airlines",
+        "https://www.doesmyflighthavestarlink.com/airlines/flydubai"
       ],
-      "updatedAt": "2026-11-20"
+      "updatedAt": "2026-12-29"
     },
     "EW": {
       "iata": "EW",

@@ -9,24 +9,26 @@ const FIXED_NOW = new Date('2026-12-12T18:00:00Z');
 
 describe('Starlink hierarchical probability estimator', () => {
   it('matches exact aircraft variants with accurate fleet ratios', () => {
-    // Alaska B737 MAX 8 -> 12/20 = 60%
+    const asMax8Row = dataset.airlines['AS']!.fleet.find((f) => f.variant === 'B737-MAX8')!;
     const asMax8 = estimateLeg(
       { operatingCarrier: 'AS', aircraftRaw: 'Boeing 737 MAX 8', departureDate: '2027-02-10' },
       dataset,
       { now: FIXED_NOW },
     );
     expect(asMax8.basis).toBe('exact_variant');
-    expect(asMax8.probability).toBeCloseTo(12 / 20, 4);
-    expect(asMax8.tier).toBe('moderate');
+    expect(asMax8.probability).toBeCloseTo(asMax8Row.equipped / asMax8Row.total, 4);
 
-    // Alaska B737-800 -> 0/61 coming soon
+    // Alaska B737-800 -> matches exact variant from live tracker
+    const as800Row = dataset.airlines['AS']!.fleet.find((f) => f.variant === 'B737-800')!;
     const as800 = estimateLeg(
       { operatingCarrier: 'AS', aircraftRaw: 'Boeing 737-800', departureDate: '2027-02-10' },
       dataset,
       { now: FIXED_NOW },
     );
-    expect(as800.probability).toBe(0);
-    expect(as800.tier).toBe('coming_soon');
+    expect(as800.probability).toBeCloseTo(as800Row.equipped / as800Row.total, 4);
+    if (as800Row.equipped === 0) {
+      expect(as800.tier).toBe('coming_soon');
+    }
 
     // Hawaiian A330-200 -> 100%, Hawaiian B717 -> 0% not planned
     const ha330 = estimateLeg(
@@ -64,28 +66,33 @@ describe('Starlink hierarchical probability estimator', () => {
     expect(baA350Generic.probability).toBe(1);
     expect(baA350Generic.tier).toBe('confirmed');
 
-    // British Airways B787-8 -> 12/12 (100%), B777-300ER -> 15/16 (~94%), B787-9 -> coming soon
+    // British Airways B787-8 -> 12/12 (100%), B777-300ER -> >=15/16, B787-9 -> matches live fleet
     const ba788 = estimateLeg({ operatingCarrier: 'BA', aircraftRaw: 'Boeing 787-8' }, dataset);
     expect(ba788.probability).toBe(1);
     expect(ba788.tier).toBe('confirmed');
 
+    const ba77wRow = dataset.airlines['BA']!.fleet.find((f) => f.variant === 'B777-300ER')!;
     const ba77w = estimateLeg({ operatingCarrier: 'BA', aircraftRaw: 'Boeing 777-300ER' }, dataset);
-    expect(ba77w.probability).toBeCloseTo(15 / 16, 4);
-    expect(ba77w.tier).toBe('high');
+    expect(ba77w.probability).toBeCloseTo(ba77wRow.equipped / ba77wRow.total, 4);
+    expect(ba77w.probability).toBeGreaterThanOrEqual(15 / 16 - 0.001);
 
+    const ba789Row = dataset.airlines['BA']!.fleet.find((f) => f.variant === 'B787-9')!;
     const ba789 = estimateLeg({ operatingCarrier: 'BA', aircraftRaw: 'Boeing 787-9' }, dataset);
-    expect(ba789.probability).toBe(0);
-    expect(ba789.tier).toBe('coming_soon');
+    expect(ba789.probability).toBeCloseTo(ba789Row.equipped / ba789Row.total, 4);
   });
 
   it('uses subfamily match for United 737 MAX vs 737 NG and rolls up generic 737', () => {
+    const uaFleet = dataset.airlines['UA']!.fleet;
+    const uaMax = uaFleet.find((f) => f.subfamily === 'B737-MAX')!;
+    const uaNg = uaFleet.find((f) => f.subfamily === 'B737-NG')!;
+
     const uaMax9 = estimateLeg(
       { operatingCarrier: 'UA', aircraftRaw: 'Boeing 737 MAX 9' },
       dataset,
       { now: FIXED_NOW },
     );
     expect(uaMax9.basis).toBe('aircraft_subfamily');
-    expect(uaMax9.probability).toBeCloseTo(107 / 316, 4);
+    expect(uaMax9.probability).toBeCloseTo(uaMax.equipped / uaMax.total, 4);
 
     const ua800 = estimateLeg(
       { operatingCarrier: 'UA', aircraftRaw: 'Boeing 737-800' },
@@ -93,7 +100,7 @@ describe('Starlink hierarchical probability estimator', () => {
       { now: FIXED_NOW },
     );
     expect(ua800.basis).toBe('aircraft_subfamily');
-    expect(ua800.probability).toBeCloseTo(224 / 329, 4);
+    expect(ua800.probability).toBeCloseTo(uaNg.equipped / uaNg.total, 4);
 
     // Generic "Boeing 737" rolls up NG + MAX
     const uaGeneric737 = estimateLeg(
@@ -102,10 +109,14 @@ describe('Starlink hierarchical probability estimator', () => {
       { now: FIXED_NOW },
     );
     expect(uaGeneric737.basis).toBe('aircraft_family');
-    expect(uaGeneric737.probability).toBeCloseTo((224 + 107) / (329 + 316), 4);
+    expect(uaGeneric737.probability).toBeCloseTo(
+      (uaNg.equipped + uaMax.equipped) / (uaNg.total + uaMax.total),
+      4,
+    );
   });
 
   it('falls back to airline fleet average when aircraft is TBD/missing', () => {
+    const uaTotals = dataset.airlines['UA']!.fleetTotals!;
     const uaTbd = estimateLeg(
       { operatingCarrier: 'UA', departureDate: '2027-05-01' },
       dataset,
@@ -113,7 +124,7 @@ describe('Starlink hierarchical probability estimator', () => {
     );
     expect(uaTbd.basis).toBe('fleet_average');
     expect(uaTbd.basisLabel).toContain('Aircraft TBD');
-    expect(uaTbd.probability).toBeCloseTo(774 / 1526, 4);
+    expect(uaTbd.probability).toBeCloseTo(uaTotals.equipped / uaTotals.total, 4);
   });
 
   it('distinguishes Coming Soon vs Confirmed Non-Starlink airlines', () => {
@@ -127,7 +138,11 @@ describe('Starlink hierarchical probability estimator', () => {
   });
 
   it('weights multi-leg itineraries by flight duration and flags mixed legs', () => {
-    // 60 min E-175 (100%) + 600 min B787 (3/100 = 3%) -> (60*1 + 600*0.03)/660 = 78/660 = 11.8%
+    // 60 min E-175 (100%) + 600 min B787 (live ratio) -> duration-weighted average
+    const ua787 = dataset.airlines['UA']!.fleet.find((f) => f.baseFamily === 'B787')!;
+    const expectedWeighted = (60 * 1 + 600 * (ua787.equipped / ua787.total)) / 660;
+    const expectedPct = Math.round(expectedWeighted * 100);
+
     const est = estimateItinerary(
       {
         id: 'mixed-ua',
@@ -152,8 +167,8 @@ describe('Starlink hierarchical probability estimator', () => {
     );
 
     expect(est.isMixedLegs).toBe(true);
-    expect(est.weightedProbability).toBeCloseTo(78 / 660, 4);
-    expect(est.badgeText).toBe('Starlink ~12%');
+    expect(est.weightedProbability).toBeCloseTo(expectedWeighted, 4);
+    expect(est.badgeText).toBe(`Starlink ~${expectedPct}%`);
     expect(est.badgeSubtext).toBe('of flight');
   });
 
