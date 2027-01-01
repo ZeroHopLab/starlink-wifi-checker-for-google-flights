@@ -230,7 +230,7 @@ describe('Starlink hierarchical probability estimator', () => {
 
   it('filters itineraries accurately across filter modes and hideZeroPercentBadges', () => {
     const guaranteed = estimateItinerary(
-      { id: '1', source: 'payload', stops: 0, legs: [{ operatingCarrier: 'ZG', aircraftRaw: 'Boeing 787-8' }] },
+      { id: '1', source: 'payload', stops: 0, legs: [{ operatingCarrier: 'XE', aircraftRaw: 'Embraer 145' }] },
       dataset,
     );
     const likely = estimateItinerary(

@@ -1205,7 +1205,8 @@ def run_suite():
             ext_page.close()
             assert sw_dataset and sw_dataset.get("ok"), f"UC0 GET_STARLINK_DATASET failed: {sw_dataset}"
             airline_count = len(sw_dataset["dataset"]["airlines"])
-            assert airline_count == 61, f"UC0 expected 61 airlines, got {airline_count}"
+            expected_airlines = len(_LIVE_DATASET["airlines"])
+            assert airline_count == expected_airlines, f"UC0 expected {expected_airlines} airlines, got {airline_count}"
             print(f"[PASS] UC0: MV3 Service Worker active (v{sw_health['version']}, GET_STARLINK_DATASET={airline_count} airlines)")
 
             page.evaluate("""() => {
@@ -1236,7 +1237,10 @@ def run_suite():
             assert not s1["card-cheap-f9"]["badgeVisible"] and not s1["card-cheap-as"]["badgeVisible"]
             # Midnight [null, 30] SSR match (UA 2847 A321neo -> exact model match, NOT fleet avg!)
             assert s1["card-top-ua-midnight"]["badgeText"] == UA_A321NEO_BADGE, f"UC1 midnight SSR mismatch: {s1['card-top-ua-midnight']}"
-            assert s1["card-top-zg"]["badgeText"] == "Starlink 100%"
+            _zg_row = _LIVE_DATASET["airlines"]["ZG"]["fleet"][0]
+            _zg_prob = _zg_row["equipped"] / _zg_row["total"]
+            _zg_badge = "Starlink 100%" if _zg_prob >= 0.995 else f"Starlink ~{_js_round(_zg_prob * 100)}%"
+            assert s1["card-top-zg"]["badgeText"] == _zg_badge, f"UC1 ZG mismatch: {s1['card-top-zg']}"
             assert UA_MIXED_PCT in (s1["card-other-ua-mixed"]["badgeText"] or ""), f"UC1 mixed pct mismatch: {s1['card-other-ua-mixed']}"
             # Collapsed card text traps: $789 must NOT match B787-9, 223 kg CO2e must NOT match A220-300, 175 € must NOT match E175 100%!
             assert s1["card-top-ua"]["badgeText"] == UA_FLEET_AVG_BADGE, f"UC1 $789 trap failed: {s1['card-top-ua']}"
@@ -1256,7 +1260,7 @@ def run_suite():
 
             click_filter(page, "100%")
             sf_100 = get_overlay_state(page, best_ids)
-            assert sf_100["card-top-zg"]["cardVisible"] and not sf_100["card-top-ua"]["cardVisible"]
+            assert (sf_100["card-top-ua-midnight"]["cardVisible"] or sf_100["card-top-zg"]["cardVisible"]) and not sf_100["card-top-ua"]["cardVisible"]
 
             click_filter(page, "Any")
             sf_any = get_overlay_state(page, best_ids)

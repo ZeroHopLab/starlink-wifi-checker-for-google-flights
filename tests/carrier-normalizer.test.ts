@@ -94,7 +94,7 @@ describe('resolveOperatingCarrier', () => {
     expect(dlRepublic.iata).toBe('DL');
     expect(dlRepublic.isCodeshare).toBe(false);
 
-    // Non-contract foreign codeshare operator (Air Dolomiti) still stays separate codeshare
+    // Separate European subsidiary (Air Dolomiti -> EN) stays a codeshare distinct from marketing LH
     const airDolomiti = resolveOperatingCarrier(
       {
         carrierName: 'Lufthansa',
@@ -104,9 +104,23 @@ describe('resolveOperatingCarrier', () => {
       },
       dataset,
     );
-    expect(airDolomiti.iata).toBeUndefined();
+    expect(airDolomiti.iata).toBe('EN');
     expect(airDolomiti.displayName).toBe('Air Dolomiti');
     expect(airDolomiti.isCodeshare).toBe(true);
+
+    // Untracked foreign codeshare operator (Air Nostrum) stays separate with undefined IATA
+    const airNostrum = resolveOperatingCarrier(
+      {
+        carrierName: 'Lufthansa',
+        marketingCarrier: 'LH',
+        operatingCarrier: 'Air Nostrum',
+        flightNumber: 'LH 999',
+      },
+      dataset,
+    );
+    expect(airNostrum.iata).toBeUndefined();
+    expect(airNostrum.displayName).toBe('Air Nostrum');
+    expect(airNostrum.isCodeshare).toBe(true);
   });
 
   it('resolves PSA Airlines, Air Wisconsin, and 3-letter brand subsidiaries (ANA Wings, TAP Express) without false cross-airline hits', () => {

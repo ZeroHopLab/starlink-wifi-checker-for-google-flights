@@ -73,15 +73,15 @@ const SAMPLE_DMF_INDEX_HTML = `
 const SAMPLE_DMF_IB_HTML = `
 <html><body>
 <h1>Iberia</h1>
-<div>IB / IBE · Active · Updated 27 Dec 2026</div>
-<div>17 / 104</div>
+<div>IB / IBE · Active · Updated 02 Jan 2027</div>
+<div>20 / 104</div>
 <table>
   <thead><tr><th>Aircraft type</th><th>Equipped tails</th></tr></thead>
   <tbody>
     <tr><td>A321XLR</td><td>8</td></tr>
-    <tr><td>A330-300</td><td>5 Confirmed (3 named and 2 more)</td></tr>
-    <tr><td>A350-900</td><td>3</td></tr>
-    <tr><td>A320</td><td>1</td></tr>
+    <tr><td>A330-300</td><td>6 Confirmed (4 named and 2 more)</td></tr>
+    <tr><td>A350-900</td><td>4</td></tr>
+    <tr><td>A320</td><td>2</td></tr>
   </tbody>
 </table>
 </body></html>
@@ -166,16 +166,16 @@ describe('Data pipeline scraper and guardrail validator', () => {
     const parsedIb = parseDoesMyFlightAirlineHtml(SAMPLE_DMF_IB_HTML, '/airlines/iberia');
     expect(parsedIb).not.toBeNull();
     expect(parsedIb!.iata).toBe('IB');
-    expect(parsedIb!.dataAsOf).toBe('2026-12-27');
-    expect(parsedIb!.equippedTotal).toBe(17);
+    expect(parsedIb!.dataAsOf).toBe('2027-01-02');
+    expect(parsedIb!.equippedTotal).toBe(20);
     expect(parsedIb!.fleetTotal).toBe(104);
-    expect(parsedIb!.byAircraft.find((a) => a.rawLabel === 'A330-300')?.equipped).toBe(5);
+    expect(parsedIb!.byAircraft.find((a) => a.rawLabel === 'A330-300')?.equipped).toBe(6);
 
     // Monotonic merge tests:
-    // 1. IB advances A330 4 -> 5, A320 0 -> 1, fleetTotals 16/94 -> 17/104
+    // 1. IB advances A330 5 -> 6, A320 1 -> 2, fleetTotals 18/104 -> 20/104
     // 2. AF lower scraped total (145) does NOT regress curated 165 or B777 46
-    // 3. SN A320ceo (4) MUST NOT leak into SN A320neo (5 total)
-    // 4. FZ (coming_soon, fleet: []) promotes to active with fleetTotals 22/100 and does NOT fabricate fake 100% fleet rows
+    // 3. SN A320ceo (5) MUST NOT leak into SN A320neo (3/5)
+    // 4. VY (coming_soon, fleet: []) promotes to active with fleetTotals 10/125 and does NOT fabricate fake 100% fleet rows
     const { dataset, warnings } = mergeAndValidateDataset(curatedRaw, [
       toMonotonicPatch(parsedIb!),
       {
@@ -196,7 +196,7 @@ describe('Data pipeline scraper and guardrail validator', () => {
       },
       {
         iata: 'SN',
-        dataAsOf: '2026-12-28',
+        dataAsOf: '2027-01-02',
         mode: 'monotonic',
         fleet: [
           {
@@ -204,8 +204,8 @@ describe('Data pipeline scraper and guardrail validator', () => {
             subfamily: 'A320-CEO',
             variant: 'A320CEO',
             label: 'Airbus A320',
-            equipped: 4,
-            total: 4,
+            equipped: 5,
+            total: 5,
             status: 'installing',
           },
           {
@@ -213,52 +213,55 @@ describe('Data pipeline scraper and guardrail validator', () => {
             subfamily: 'A320-NEO',
             variant: 'A320NEO',
             label: 'Airbus A320neo',
-            equipped: 2,
-            total: 2,
+            equipped: 3,
+            total: 3,
             status: 'installing',
           },
         ],
-        fleetTotals: { equipped: 7, total: 46 },
+        fleetTotals: { equipped: 9, total: 46 },
       },
       {
-        iata: 'FZ',
-        dataAsOf: '2026-12-29',
+        iata: 'VY',
+        dataAsOf: '2027-02-01',
         mode: 'monotonic',
         fleet: [
           {
-            baseFamily: 'B737',
-            subfamily: 'B737-MAX',
-            variant: 'B737-MAX9',
-            label: 'Boeing 737 MAX 9',
+            baseFamily: 'A320',
+            subfamily: 'A320-NEO',
+            variant: 'A320NEO',
+            label: 'Airbus A320neo',
             equipped: 10,
             total: 10,
             status: 'installing',
           },
         ],
-        fleetTotals: { equipped: 22, total: 100 },
+        fleetTotals: { equipped: 10, total: 125 },
       },
     ]);
 
     expect(warnings).toHaveLength(0);
-    expect(dataset.airlines['IB']!.fleetTotals).toEqual({ equipped: 17, total: 104 });
-    expect(dataset.airlines['IB']!.fleet.find((f) => f.baseFamily === 'A330')!.equipped).toBe(5);
-    expect(dataset.airlines['IB']!.fleet.find((f) => f.baseFamily === 'A320')!.equipped).toBe(1);
+    expect(dataset.airlines['IB']!.fleetTotals).toEqual({ equipped: 20, total: 104 });
+    expect(dataset.airlines['IB']!.fleet.find((f) => f.baseFamily === 'A330')!.equipped).toBe(6);
+    expect(dataset.airlines['IB']!.fleet.find((f) => f.baseFamily === 'A320')!.equipped).toBe(2);
 
     // AF does NOT regress below curated 165 or B777 46
     expect(dataset.airlines['AF']!.fleetTotals!.equipped).toBe(165);
     expect(dataset.airlines['AF']!.fleet.find((f) => f.baseFamily === 'B777')!.equipped).toBe(46);
 
-    // SN A320neo advances only to 2/5 (NOT 6/6 from A320ceo leakage!)
+    // SN A320neo advances only to 3/5 and A320ceo to 5/16 (zero cross-subfamily leakage!)
     const snNeo = dataset.airlines['SN']!.fleet.find((f) => f.variant === 'A320NEO')!;
-    expect(snNeo.equipped).toBe(2);
+    const snCeo = dataset.airlines['SN']!.fleet.find((f) => f.variant === 'A320CEO')!;
+    expect(snNeo.equipped).toBe(3);
     expect(snNeo.total).toBe(5);
-    expect(dataset.airlines['SN']!.fleetTotals).toEqual({ equipped: 7, total: 46 });
+    expect(snCeo.equipped).toBe(5);
+    expect(snCeo.total).toBe(16);
+    expect(dataset.airlines['SN']!.fleetTotals).toEqual({ equipped: 9, total: 46 });
 
-    // FZ promotes coming_soon -> active with honest 22/100 fleet average and no fabricated 10/10 row
-    expect(dataset.airlines['FZ']!.status).toBe('active');
-    expect(dataset.airlines['FZ']!.launchWindow).toBeUndefined();
-    expect(dataset.airlines['FZ']!.fleetTotals).toEqual({ equipped: 22, total: 100 });
-    expect(dataset.airlines['FZ']!.fleet).toHaveLength(0);
+    // VY promotes coming_soon -> active with honest 10/125 fleet average and no fabricated 10/10 row
+    expect(dataset.airlines['VY']!.status).toBe('active');
+    expect(dataset.airlines['VY']!.launchWindow).toBeUndefined();
+    expect(dataset.airlines['VY']!.fleetTotals).toEqual({ equipped: 10, total: 125 });
+    expect(dataset.airlines['VY']!.fleet).toHaveLength(0);
 
     // Approximate "45 / 300+" total MUST NOT overwrite curated BA real active total (287)
     const baHtml = `<html><body><div>BA / BAW · Active · Updated 30 Dec 2026</div><div>45 / 300+</div></body></html>`;
