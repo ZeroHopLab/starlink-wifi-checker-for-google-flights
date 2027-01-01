@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2027-01-01T17:05:26.274Z",
+  "generatedAt": "2027-01-01T19:49:03.279Z",
   "dataAsOf": "2027-01-01",
   "airlines": {
     "UA": {
@@ -854,7 +854,7 @@
       "status": "active",
       "wifiPricing": "free_no_login",
       "fleetTotals": {
-        "equipped": 26,
+        "equipped": 27,
         "total": 64
       },
       "fleet": [
@@ -897,7 +897,7 @@
           "status": "installing",
           "notes": "Short-haul A320 rollout started Nov 2026; 29 aircraft expected in early 2027.",
           "source": "Aer Lingus",
-          "updatedAt": "2026-12-28"
+          "updatedAt": "2026-12-31"
         }
       ],
       "notes": "Free Starlink on all transatlantic routes (A330 / A321LR / A321XLR) as of Nov 2026; short-haul A320 rollout just starting.",
@@ -905,7 +905,7 @@
         "https://airlinestarlinktracker.com/airlines",
         "https://www.doesmyflighthavestarlink.com/airlines/aer-lingus"
       ],
-      "updatedAt": "2026-12-28"
+      "updatedAt": "2026-12-31"
     },
     "IB": {
       "iata": "IB",
@@ -948,7 +948,7 @@
           "total": 18,
           "status": "installing",
           "source": "Iberia",
-          "updatedAt": "2026-12-27"
+          "updatedAt": "2027-01-01"
         },
         {
           "baseFamily": "A320",
@@ -957,7 +957,7 @@
           "total": 46,
           "status": "installing",
           "source": "Iberia",
-          "updatedAt": "2026-12-27"
+          "updatedAt": "2027-01-01"
         }
       ],
       "notes": "All 8 Airbus A321XLRs completed Nov 2026; A350 and A330 retrofits underway. Free in every cabin.",
@@ -965,7 +965,7 @@
         "https://airlinestarlinktracker.com/airlines",
         "https://www.doesmyflighthavestarlink.com/airlines/iberia"
       ],
-      "updatedAt": "2026-12-27"
+      "updatedAt": "2027-01-01"
     },
     "BA": {
       "iata": "BA",
@@ -977,7 +977,7 @@
       "wifiPricing": "free_no_login",
       "fleetTotals": {
         "equipped": 45,
-        "total": 300
+        "total": 287
       },
       "fleet": [
         {
@@ -1038,7 +1038,7 @@
           "variant": "B787-10",
           "label": "Boeing 787-10",
           "equipped": 0,
-          "total": 12,
+          "total": 14,
           "status": "coming_soon",
           "source": "British Airways",
           "updatedAt": "2026-12-30"
@@ -1055,16 +1055,16 @@
         },
         {
           "baseFamily": "A320",
-          "label": "Airbus A320 Family",
+          "label": "Airbus A320 Family (Mainline + BA Euroflyer)",
           "equipped": 0,
-          "total": 130,
+          "total": 154,
           "status": "coming_soon",
-          "notes": "Short-haul rollout scheduled to begin in 2027.",
+          "notes": "126 mainline A319/A320/A321 + 28 BA Euroflyer aircraft; short-haul rollout scheduled to begin in 2027.",
           "source": "British Airways",
           "updatedAt": "2026-12-30"
         }
       ],
-      "notes": "All 18 A350-1000s (completed Oct 21, 2026), all 12 B787-8s, and 15 of 16 B777-300ERs are equipped; remaining mainline long-haul and short-haul fleets (>300 aircraft, excluding BA CityFlyer) targeted by March 2028.",
+      "notes": "All 18 A350-1000s (completed Oct 21, 2026), all 12 B787-8s, and 15 of 16 B777-300ERs are equipped; remaining active mainline + BA Euroflyer fleet (287 aircraft total, excluding BA CityFlyer) targeted by March 2028.",
       "sources": [
         "https://aeroxplorer.com/articles/british-airways-finishes-starlink-wifi-rollout-across-its-a350-fleet",
         "https://www.doesmyflighthavestarlink.com/airlines/british-airways"

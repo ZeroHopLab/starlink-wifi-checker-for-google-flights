@@ -22,6 +22,8 @@ export interface LiveAirlinePatch {
   mode?: 'authoritative' | 'monotonic';
   fleet: AircraftFleetStats[];
   fleetTotals: { equipped: number; total: number };
+  /** True when the scraped total is an approximate rounded figure like "300+" rather than a roster count. */
+  fleetTotalIsApproximate?: boolean;
   sourceUrl?: string;
 }
 
@@ -103,9 +105,15 @@ function applyMonotonicPatch(
   const prevEquipped = existing.fleetTotals?.equipped ?? 0;
   const prevTotal = existing.fleetTotals?.total ?? 0;
 
-  // Keep airline-wide fleetTotals bounded by authoritative/tracker totals (never sum across mixed snapshots)
+  // Keep airline-wide fleetTotals bounded by authoritative/tracker totals (never sum across mixed snapshots),
+  // and never overwrite a curated real fleet total with an approximate rounded "N+" marketing total.
   const nextEquipped = Math.max(prevEquipped, patch.fleetTotals.equipped);
-  const nextTotal = Math.max(prevTotal, nextEquipped, patch.fleetTotals.total);
+  const usePatchTotal = !patch.fleetTotalIsApproximate || prevTotal === 0;
+  const nextTotal = Math.max(
+    prevTotal,
+    nextEquipped,
+    usePatchTotal ? patch.fleetTotals.total : 0,
+  );
 
   if (nextEquipped > prevEquipped || nextTotal > prevTotal) {
     changed = true;

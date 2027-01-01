@@ -259,5 +259,12 @@ describe('Data pipeline scraper and guardrail validator', () => {
     expect(dataset.airlines['FZ']!.launchWindow).toBeUndefined();
     expect(dataset.airlines['FZ']!.fleetTotals).toEqual({ equipped: 22, total: 100 });
     expect(dataset.airlines['FZ']!.fleet).toHaveLength(0);
+
+    // Approximate "45 / 300+" total MUST NOT overwrite curated BA real active total (287)
+    const baHtml = `<html><body><div>BA / BAW · Active · Updated 30 Dec 2026</div><div>45 / 300+</div></body></html>`;
+    const parsedBa = parseDoesMyFlightAirlineHtml(baHtml, '/airlines/british-airways');
+    expect(parsedBa!.fleetTotalIsApproximate).toBe(true);
+    const { dataset: baMerged } = mergeAndValidateDataset(curatedRaw, [toMonotonicPatch(parsedBa!)]);
+    expect(baMerged.airlines['BA']!.fleetTotals).toEqual({ equipped: 45, total: 287 });
   });
 });

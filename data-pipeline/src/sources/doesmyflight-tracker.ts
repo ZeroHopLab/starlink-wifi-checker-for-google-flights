@@ -43,6 +43,7 @@ export interface DmfParsedAirline {
   dataAsOf: string;
   equippedTotal: number;
   fleetTotal?: number;
+  fleetTotalIsApproximate?: boolean;
   byAircraft: Array<{
     rawLabel: string;
     baseFamily: string;
@@ -84,9 +85,10 @@ export function parseDoesMyFlightAirlineHtml(
   const dataAsOf = parseDmfUpdatedDate(plain) ?? fetchedAt.slice(0, 10);
 
   // Extract fleet equipped / total ratio like "45 / 300+" or "826 / 1536"
-  const ratioMatch = plain.match(/(\d+)\s*\/\s*(\d+)\+?/);
+  const ratioMatch = plain.match(/(\d+)\s*\/\s*(\d+)(\+?)/);
   const equippedHeader = ratioMatch ? Number(ratioMatch[1]) : 0;
   const fleetTotalHeader = ratioMatch ? Number(ratioMatch[2]) : undefined;
+  const fleetTotalIsApproximate = ratioMatch?.[3] === '+';
 
   // Parse the "Equipped tails by aircraft type" summary table
   const tables = html.match(/<table[\s\S]*?<\/table>/gi) ?? [];
@@ -137,6 +139,7 @@ export function parseDoesMyFlightAirlineHtml(
     dataAsOf,
     equippedTotal,
     fleetTotal: fleetTotalHeader && fleetTotalHeader >= equippedTotal ? fleetTotalHeader : undefined,
+    fleetTotalIsApproximate,
     byAircraft,
     sourceUrl: `${DMF_BASE_URL}${slugPath}`,
   };
@@ -162,6 +165,7 @@ export function toMonotonicPatch(parsed: DmfParsedAirline): LiveAirlinePatch {
       equipped: parsed.equippedTotal,
       total: parsed.fleetTotal ?? parsed.equippedTotal,
     },
+    fleetTotalIsApproximate: parsed.fleetTotalIsApproximate,
     sourceUrl: parsed.sourceUrl,
   };
 }
